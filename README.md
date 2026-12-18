@@ -1,0 +1,69 @@
+# ASU CINEMA SYSTEM
+
+Console cinema ticket booking system in C++17 — CSE141 team project.
+
+## Team roles
+
+| Member | Role | Files owned | main.cpp block |
+|---|---|---|---|
+| M1 | Core data and integration lead | `data.h/.cpp`, `utils.h/.cpp`, `loadAll`/`saveAll` in `fileio.cpp`, README, build files | `runStartMenu`, `main` |
+| M2 | Login and sign-up | `auth.h/.cpp`, `saveUsers`/`loadUsers` in `fileio.cpp` | `runAdminLogin`, `runCustomerEntry` |
+| M3 | Admin: movies and shows | `admin.h/.cpp`, `saveMovies`/`loadMovies`/`saveShows`/`loadShows` in `fileio.cpp` | `runAdminSession` |
+| M4 | Seat map and booking | `booking.h/.cpp` | `runBookingFlow` |
+| M5 | Customer browsing | `customer.h/.cpp`, `saveBookings`/`loadBookings` in `fileio.cpp` | `runCustomerSession` |
+| M6 | Cancellation and reports | `reports.h/.cpp` | `runCancelFlow`, `runReportsMenu` |
+
+Every function that isn't finished yet prints `TODO: <function> (Mx)` and returns a safe value,
+so the program always compiles and runs.
+
+## Team rules
+
+1. **Edit only your own block of `main.cpp`.** Each block starts with a banner like
+   `// ===================== M3: admin session (owner: M3) =====================`.
+2. **Struct or prototype changes need a team vote.** This means `data.h`, every `.h` file,
+   and the frozen prototypes at the top of `main.cpp`.
+3. Course rules: arrays, structs and functions only. No classes, no `std::vector`,
+   no `std::string` inside structs (use `char` arrays). No pointers except array parameters.
+4. Put a comment above every function (what it does, its parameters, what it returns).
+   Every header has include guards.
+5. Read user input only with the helpers in `utils.h`
+   (`readInt`, `readDouble`, `readString`, `readYesNo`). They reject bad input, and
+   `readString` works straight after `readInt`.
+6. File I/O (bonus) goes in `fileio.cpp` only, **never in `main.cpp`**.
+7. Work on your own branch (`m2-auth`, `m3-admin`, `m4-booking`, `m5-customer`,
+   `m6-reports`). Merge into `main` only after it compiles with no warnings.
+
+## Building
+
+### Visual Studio
+1. Create a new **Console App** (C++) project.
+2. Delete the `.cpp` file Visual Studio creates for you.
+3. Add every `.cpp` and `.h` file from this folder to the project
+   (*Project → Add Existing Item…*).
+4. Set *Project → Properties → C/C++ → Language → C++ Language Standard* to **ISO C++17**.
+5. Build and run (Ctrl+F5).
+
+Every `.cpp` that uses `strcpy` starts with `#define _CRT_SECURE_NO_WARNINGS`.
+Put that line at the top of your file too if you use `strcpy`, `strcat` and similar,
+or Visual Studio will refuse to compile it.
+
+### g++ (MinGW / MSYS2 / Linux)
+```
+g++ -std=c++17 -Wall *.cpp -o cinema
+```
+On Windows you can also double-click or run `build.bat`.
+
+## Default logins
+
+| Role | Name | Password |
+|---|---|---|
+| Admin | `admin` | `admin123` |
+| Customer | `ali` | `1234` |
+
+## Sample data
+
+Loaded by `preloadData()` in `data.cpp` (only if `loadAll()` doesn't load saved files):
+
+- 3 movies: *The Last Orbit* (Sci-Fi), *Laugh Lines* (Comedy), *Nile Shadows* (Thriller)
+- 4 shows in halls 1–3. The seat map is 5 rows × 8 seats, with `O` for free and `X` for booked.
+- No bookings
