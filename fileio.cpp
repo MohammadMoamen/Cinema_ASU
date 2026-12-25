@@ -1,13 +1,20 @@
-// fileio.cpp - BONUS: save and load the data (not used yet)
+// fileio.cpp - BONUS: save and load the data
+// The data is saved after every change, and loaded when the program starts.
+// Files: movies.txt, shows.txt, users.txt, bookings.txt (beside the program)
 //
 // CHANGES (by M1 while joining, each edited line is marked with CHANGED):
 //   - moved M3's save and load functions here: file I/O must stay out of main.cpp
 //   - the price is saved with the movie, not the show: our plan keeps it in Movie
 //   - title and genre are read as char arrays: no strings inside our structs
-//   - NOT switched on yet: saving the seats without the bookings would make them disagree
+//   - M3's "Saved" and "Loaded" messages are off: it saves after every change,
+//     and loadAll() prints one message when all the files are fine
+//   - loading stops if a file is damaged: a wrong count would write outside the arrays
 #include <iostream>
 #include <fstream>
+#include <iomanip>
 #include "fileio.h"
+#include "admin.h"
+#include "booking.h"
 #include "data.h"
 using namespace std;
 
@@ -39,7 +46,8 @@ void saveMoviesAndShows() {
         }
     }
     sf.close();
-    cout << "Saved " << movieCount << " movies and " << showCount << " shows.\n";
+    // CHANGED: message off, it saves after every change
+    // cout << "Saved " << movieCount << " movies and " << showCount << " shows.\n";
 }
 
 bool loadMoviesAndShows() {
@@ -48,6 +56,7 @@ bool loadMoviesAndShows() {
     if (!mf || !sf) return false;      // files don't exist yet
 
     mf >> movieCount;
+    if (movieCount < 1 || movieCount > MAX_MOVIES) return false;   // CHANGED: added, empty or damaged file
     for (int i = 0; i < movieCount; i++) {
         mf >> movies[i].id;
         mf.ignore();                    // skip the end of the line
@@ -57,6 +66,7 @@ bool loadMoviesAndShows() {
     }
 
     sf >> showCount;
+    if (showCount < 0 || showCount > MAX_SHOWS) return false;      // CHANGED: added, damaged file
     for (int i = 0; i < showCount; i++) {
         sf >> shows[i].id >> shows[i].movieId >> shows[i].hall
            >> shows[i].hour >> shows[i].minute;   // CHANGED: no price here
@@ -66,52 +76,115 @@ bool loadMoviesAndShows() {
             }
         }
     }
-    cout << "Loaded " << movieCount << " movies and " << showCount << " shows.\n";
+    if (!mf || !sf) return false;      // CHANGED: added, the file ended too early
+    // CHANGED: message off, loadAll() prints it
+    // cout << "Loaded " << movieCount << " movies and " << showCount << " shows.\n";
     return true;
 }
 
-// ===================== M6: users and bookings (waiting for M6) =====================
+// ===================== M1: users and bookings =====================
 
-// Will save the users array to a file
+// Saves the users array to users.txt
 // Parameters: none
 // Returns: nothing
 void saveUsers() {
-    cout << "TODO: saveUsers (M6)" << endl;
+    ofstream f("users.txt");
+    f << userCount << endl;
+    for (int i = 0; i < userCount; i++) {
+        f << users[i].id << " " << users[i].role << endl;          // role is 0 for admin, 1 for customer
+        f << users[i].name << endl << users[i].password << endl;
+    }
 }
 
-// Will load the users array from a file
+// Loads the users array from users.txt
 // Parameters: none
-// Returns: false until M6 writes it
+// Returns: false if the file is missing or damaged
 bool loadUsers() {
-    return false;
+    ifstream f("users.txt");
+    f >> userCount;
+    if (!f || userCount < 1 || userCount > MAX_USERS) return false;
+    for (int i = 0; i < userCount; i++) {
+        int role;
+        f >> users[i].id >> role;
+        f.ignore();                                                // skip the end of the line
+        f.getline(users[i].name, NAME_SIZE);
+        f.getline(users[i].password, PASSWORD_SIZE);
+        if (role == ADMIN) users[i].role = ADMIN;
+        else users[i].role = CUSTOMER;
+    }
+    return !f.fail();
 }
 
-// Will save the bookings array to a file
+// Saves the bookings array to bookings.txt
 // Parameters: none
 // Returns: nothing
 void saveBookings() {
-    cout << "TODO: saveBookings (M6)" << endl;
+    ofstream f("bookings.txt");
+    f << bookingCount << endl << fixed << setprecision(2);
+    for (int i = 0; i < bookingCount; i++) {
+        f << bookings[i].id << " " << bookings[i].showId << " " << bookings[i].status << " ";
+        f << bookings[i].totalPrice << " " << bookings[i].numSeats << endl;
+        f << bookings[i].customerName << endl;
+        for (int j = 0; j < bookings[i].numSeats; j++) f << bookings[i].seats[j].row << " " << bookings[i].seats[j].col << " ";
+        f << endl;
+    }
 }
 
-// Will load the bookings array from a file
+// Loads the bookings array from bookings.txt
 // Parameters: none
-// Returns: false until M6 writes it
+// Returns: false if the file is missing or damaged
 bool loadBookings() {
-    return false;
+    ifstream f("bookings.txt");
+    f >> bookingCount;
+    if (!f || bookingCount < 0 || bookingCount > MAX_BOOKINGS) return false;
+    for (int i = 0; i < bookingCount; i++) {
+        int status, n;
+        f >> bookings[i].id >> bookings[i].showId >> status >> bookings[i].totalPrice >> n;
+        if (!f || n < 1 || n > MAX_SEATS_PER_BOOKING) return false;
+        bookings[i].numSeats = n;
+        if (status == ACTIVE) bookings[i].status = ACTIVE;
+        else bookings[i].status = CANCELLED;
+        f.ignore();                                                // skip the end of the line
+        f.getline(bookings[i].customerName, NAME_SIZE);
+        for (int j = 0; j < n; j++) {
+            int r, c;
+            f >> r >> c;
+            if (!f || r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+            bookings[i].seats[j].row = r;
+            bookings[i].seats[j].col = c;
+        }
+    }
+    return true;
 }
 
-// ===================== M1: all files (after M6 finishes) =====================
+// ===================== M1: all the files =====================
 
-// Will save all the arrays
+// Checks that every show has its movie and every booking has its show
+// Parameters: none
+// Returns: true if the loaded data fits together
+bool dataFits() {
+    for (int i = 0; i < showCount; i++) if (findMovieById(shows[i].movieId) == -1) return false;
+    for (int i = 0; i < bookingCount; i++) if (findShowIndexById(bookings[i].showId) == -1) return false;
+    return true;
+}
+
+// Saves all the arrays. It is called after every change
 // Parameters: none
 // Returns: nothing
 void saveAll() {
-    cout << "TODO: saveAll (M1, waiting for M6)" << endl;
+    saveMoviesAndShows();
+    saveUsers();
+    saveBookings();
 }
 
-// Will load all the arrays
+// Loads all the arrays when the program starts
 // Parameters: none
-// Returns: false for now, so preloadData() uses the sample data
+// Returns: false if any file is missing or damaged, so preloadData() uses the sample data
 bool loadAll() {
+    if (loadMoviesAndShows() && loadUsers() && loadBookings() && dataFits()) {
+        cout << "Saved data loaded." << endl;
+        return true;
+    }
+    movieCount = showCount = userCount = bookingCount = 0;         // forget what was half loaded
     return false;
 }

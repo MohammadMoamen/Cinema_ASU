@@ -1,21 +1,22 @@
-// fileio.h - BONUS: save and load the data (not used yet)
+// fileio.h - BONUS: save and load the data
 // Do not use file I/O in main.cpp.
 //
 // CHANGES (by M1 while joining):
 //   - saveMovies / saveShows / loadMovies / loadShows are now two functions,
 //     saveMoviesAndShows() and loadMoviesAndShows(): this is how M3 wrote them
+//   - users and bookings are written by M1: M6's part did not have them
 #ifndef FILEIO_H
 #define FILEIO_H
 
-void saveMoviesAndShows();     // written by M3
-bool loadMoviesAndShows();     // written by M3
+void saveMoviesAndShows();     // M3
+bool loadMoviesAndShows();     // M3
 
-void saveUsers();              // waiting for M6
-bool loadUsers();              // waiting for M6
-void saveBookings();           // waiting for M6
-bool loadBookings();           // waiting for M6
-
-void saveAll();                // M1, after M6 finishes
-bool loadAll();                // M1, after M6 finishes
+void saveUsers();              // M1
+bool loadUsers();              // M1
+void saveBookings();           // M1
+bool loadBookings();           // M1
+bool dataFits();               // M1
+void saveAll();                // M1
+bool loadAll();                // M1
 
 #endif

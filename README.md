@@ -6,19 +6,15 @@ Console cinema ticket booking system in C++17 — CSE141 team project.
 
 | Member | Role | Files owned | main.cpp block |
 |---|---|---|---|
-| M1 | Core data and integration lead | `data.h/.cpp`, `utils.h/.cpp`, `loadAll`/`saveAll` in `fileio.cpp` (after M6), README, build files | `runStartMenu`, `main` |
+| M1 | Core data and integration lead | `data.h/.cpp`, `utils.h/.cpp`, users, bookings and `loadAll`/`saveAll` in `fileio.cpp`, README, build files | `runStartMenu`, `main` |
 | M2 | Login and sign-up | `auth.h/.cpp` | `runAdminLogin`, `runCustomerEntry` |
 | M3 | Admin: movies and shows | `admin.h/.cpp`, `saveMoviesAndShows`/`loadMoviesAndShows` in `fileio.cpp` | `runAdminSession` |
 | M4 | Seat map and booking | `booking.h/.cpp` | `runBookingFlow` |
 | M5 | Customer browsing | `customer.h/.cpp` | `runCustomerSession` |
-| M6 | Cancellation and reports | `reports.h/.cpp`, users and bookings in `fileio.cpp` | `runCancelFlow`, `runReportsMenu` |
+| M6 | Cancellation and reports | `reports.h/.cpp` | `runCancelFlow`, `runReportsMenu` |
 
-**Status:** M1 to M5 are joined. M6 (cancel, reports, users/bookings files) is still a stub,
-and save/load is not switched on yet. The original parts are in `Teamwork/`, and the changes made
+**Status:** all six parts are joined. The original parts are in `Teamwork/`, and the changes made
 while joining are listed at the top of each file and marked with `CHANGED`.
-
-Every function that isn't finished yet prints `TODO: <function> (Mx)` and returns a safe value,
-so the program always compiles and runs.
 
 ## Team rules
 
@@ -63,6 +59,12 @@ On Windows you can also double-click or run `build.bat`.
 |---|---|---|
 | Admin | `admin` | `admin123` |
 | Customer | `ali` | `1234` |
+
+## Saved data
+
+The program saves after every change to `movies.txt`, `shows.txt`, `users.txt` and `bookings.txt`
+in the folder it runs from, and loads them when it starts. Delete the four files to go back to the
+sample data. Passwords are saved as plain text, because this is a course project.
 
 ## Sample data
 

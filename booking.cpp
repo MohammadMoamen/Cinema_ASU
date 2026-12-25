@@ -6,6 +6,7 @@
 //   - removed findMovieById(): M3 has the same function in admin.cpp
 //   - the price is read from the movie, not the show: our plan keeps it in Movie
 //   - the seat map says O = Available, not 0: the whole team must use the same letter
+//   - added saveAll() after a booking: the files must match the arrays
 //   - moved runBookingFlow() to main.cpp: all the flows are there
 #define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
@@ -15,6 +16,7 @@
 #include "admin.h"
 #include "data.h"
 #include "utils.h"
+#include "fileio.h"
 using namespace std;
 
 int findShowIndexById(int showId)
@@ -341,6 +343,7 @@ bool bookSeats(int showId, const char customerName[])
     }
 
     bookingCount = bookingCount + 1;
+    saveAll();   // CHANGED: added, keeps the files up to date
 
     cout << "\nBooking confirmed successfully!\n";
 

@@ -1,14 +1,16 @@
 // auth.cpp - log in and sign up (owner: M2)
 //
-// CHANGES (by M1 while joining, M2's functions below are not edited):
+// CHANGES (by M1 while joining, each edited line is marked with CHANGED):
 //   - removed main(), the start menu, the structs, the sample data, nextUserId(),
 //     readInt() and readString(): they are shared now, in data.cpp, utils.cpp and main.cpp
+//   - added saveAll() after a sign up: the files must match the arrays
 //   - moved runAdminLogin() and runCustomerEntry() to main.cpp: all the flows are there
 #include <iostream>
 #include <cstring>
 #include "auth.h"
 #include "data.h"
 #include "utils.h"
+#include "fileio.h"
 using namespace std;
 
 // Searches the users array for a name (linear search).
@@ -108,5 +110,6 @@ bool customerSignUp()
 
     users[userCount] = newUser;   // the first free slot is at userCount
     userCount++;
+    saveAll();   // CHANGED: added, keeps the files up to date
     return true;
 }
