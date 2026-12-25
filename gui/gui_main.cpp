@@ -1,0 +1,42 @@
+// gui_main.cpp - starts the window version of ASU CINEMA SYSTEM
+#include "gui.h"
+using namespace std;
+
+// Opens the window and draws the current screen until the user exits
+// Parameters: none
+// Returns: 0 when the program ends
+int main() {
+
+    App app = {};
+    preloadData();
+    SetTraceLogLevel(LOG_WARNING);
+    SetConfigFlags(FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
+    InitWindow(WIDTH, HEIGHT, "ASU CINEMA SYSTEM");
+    SetTargetFPS(60);
+    SetExitKey(KEY_NULL);                                // Esc should not close the program
+    loadFonts(app);
+    goTo(app, START_SCREEN);
+    app.clickArea = { 0, 0, (float)WIDTH, (float)HEIGHT };
+
+    while (!WindowShouldClose() && !app.quit) {
+        if (IsKeyPressed(KEY_TAB) && app.boxCount > 0) app.focus = (app.focus + 1) % app.boxCount;
+        BeginDrawing();
+        ClearBackground(BACK);
+        switch (app.screen) {
+            case START_SCREEN: drawStart(app); break;
+            case ADMIN_LOGIN_SCREEN: drawAdminLogin(app); break;
+            case CUSTOMER_LOGIN_SCREEN: drawCustomerLogin(app); break;
+            case MOVIES_SCREEN: drawMovies(app); break;
+            case SEATS_SCREEN: drawSeats(app); break;
+            case TICKET_SCREEN: drawTicket(app); break;
+            case MY_BOOKINGS_SCREEN: drawMyBookings(app); break;
+            case ADMIN_SCREEN: drawAdmin(app); break;
+            case ADD_MOVIE_SCREEN: drawAddMovie(app); break;
+            case ADD_SHOW_SCREEN: drawAddShow(app); break;
+        }
+        EndDrawing();
+    }
+    CloseWindow();
+    return 0;
+
+}

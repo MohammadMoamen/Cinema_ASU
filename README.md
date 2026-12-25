@@ -57,6 +57,28 @@ g++ -std=c++17 -Wall *.cpp -o cinema
 ```
 On Windows you can also double-click or run `build.bat`.
 
+## Window version (GUI)
+
+The window version is in the `gui/` folder. It uses the same data and checks as the console
+version. The console version does not need anything from this folder.
+
+1. Install raylib once, in the MSYS2 terminal: `pacman -S mingw-w64-ucrt-x86_64-raylib`
+2. Run `gui\build_gui.bat`
+3. Open `gui_app\cinema_gui.exe`. To send it to someone, zip the whole `gui_app` folder.
+
+| File | What is in it |
+|---|---|
+| `gui.h` | Colors, the `App` struct and all the prototypes |
+| `gui_main.cpp` | Opens the window and draws the current screen |
+| `widgets.cpp` | Buttons, text boxes, text and lists |
+| `rules.cpp` | Booking, sign up, add movie and add show, without `cin` and `cout` |
+| `screens_login.cpp`, `screens_customer.cpp`, `screens_admin.cpp` | The screens |
+
+Waiting for M6: cancel booking, reports, and saving to files.
+
+**Library used:** [raylib](https://www.raylib.com) 6.0 by Ramon Santamaria and contributors (zlib/libpng license),
+which uses [GLFW](https://www.glfw.org). It only draws the window and reads the mouse and keyboard.
+
 ## Default logins
 
 | Role | Name | Password |

@@ -24,3 +24,6 @@ x86/
 
 # Keep the original parts from the team
 !Teamwork/*.txt
+
+# Window version build
+gui_app/
