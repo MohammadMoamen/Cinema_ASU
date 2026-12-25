@@ -3,12 +3,12 @@
 #include "../auth.h"
 using namespace std;
 
-// Shows the Absolute ASU picture for 3.5 seconds, then opens the start screen.
+// Shows the Absolute ASU picture for 2.5 seconds, then opens the start screen.
 // A click or any key skips it
 // Parameters: app - the window's data
 // Returns: nothing
 void drawOpening(App& app) {
-    const float FADE = 0.7f, END = 3.5f;                 // in seconds
+    const float FADE = 0.4f, END = 2.5f;                 // in seconds
     bool skip = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() != 0;
     app.time += GetFrameTime();
     if (skip || app.time > END || app.opening.id == 0) { goTo(app, START_SCREEN); return; }
