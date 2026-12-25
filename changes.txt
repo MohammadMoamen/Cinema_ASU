@@ -1,0 +1,246 @@
+ASU CINEMA SYSTEM - CHANGES TO EACH MEMBER'S CODE
+==================================================
+
+This file explains, for each member:
+  - what was changed in the code, and why
+  - how the code is used in the CONSOLE version and in the WINDOW version (GUI)
+
+The original files are in the Teamwork folder. In the joined files, every edited
+line has a CHANGED comment beside it, and the reasons are at the top of the file.
+
+
+--------------------------------------------------
+1. HOW THE TWO VERSIONS USE THE CODE
+--------------------------------------------------
+
+CONSOLE VERSION (main.cpp and the .cpp files beside it)
+  Uses everyone's functions, and everyone's menus. This is the full team code.
+
+WINDOW VERSION (the gui folder)
+  Uses the same data and the same files as the console version.
+  It calls the team's functions directly when they only check, search or calculate.
+  Functions that use cin and cout cannot work in a window, because a window never
+  stops to wait for typing. Those were written again for the window with the same
+  rules, in gui/rules.cpp and the gui/screens files.
+  No member's function was edited to make the window work.
+
+
+--------------------------------------------------
+2. CHANGES THAT WERE THE SAME FOR EVERYONE
+--------------------------------------------------
+
+Each member tested alone, so each file had its own copy of the shared parts.
+Two copies of the same thing cannot be in one program, so these were removed:
+
+  - main() ................................ there can be only one, in main.cpp
+  - structs, constants and arrays ......... now in data.h and data.cpp
+  - preloadData() and sample data ......... now in data.cpp
+  - readInt() and other input helpers ..... now in utils.cpp
+    (M6 did not have copies of the shared parts, only a test main())
+
+Each member's menu functions (the ones that start with "run") were moved to that
+member's block in main.cpp.
+
+One line, saveAll(), was added after each successful change to the data (sign up,
+new movie, new show, booking, cancel), so the saved files always match the arrays.
+
+
+--------------------------------------------------
+3. M1 - DATA, HELPERS AND JOINING
+--------------------------------------------------
+
+Files: data.h, data.cpp, utils.h, utils.cpp, main() and runStartMenu() in main.cpp,
+       part of fileio.cpp, and the gui folder
+
+What changed, so the team's code could stay the same:
+  - NAME_LEN became NAME_SIZE, and PASSWORD_SIZE was added (names used by M2 and M4)
+  - SEAT_FREE and SEAT_BOOKED became FREE_SEAT and BOOKED_SEAT (names used by M4)
+  - isAdmin became role, with enum Role (used by M2)
+  - active became status, with enum BookingStatus (used by M4)
+  - readInt() and readString() also accept a message to print first
+    (M3 and M4 call readInt this way, M2 and M5 call readString this way)
+  - some function parameters in the headers were changed to match what members wrote
+
+Added:
+  - saving and loading users and bookings, because no member's part had them
+  - saveAll() and loadAll(), which use M3's functions for movies and shows
+
+Console version: all of it is used.
+Window version:  data.h, data.cpp and fileio.cpp are used as they are.
+                 The keyboard helpers in utils.cpp are not needed there.
+
+
+--------------------------------------------------
+4. M2 - LOG IN AND SIGN UP
+--------------------------------------------------
+
+Files: auth.h, auth.cpp, and the M2 block in main.cpp
+
+Changes:
+  - customerSignUp(): added saveAll() after a new account.
+    Why: so the new account is saved in the file.
+  - Nothing else inside M2's functions was edited.
+
+Console version, all used:
+  runAdminLogin, runCustomerEntry, adminLogin, customerLogin, customerSignUp,
+  checkLogin, findUserByName
+
+Window version:
+  Used directly:  checkLogin, findUserByName
+  Written again:  customerSignUp -> signUp() in gui/rules.cpp
+                  the log in menus and the 3 tries -> gui/screens_login.cpp
+
+
+--------------------------------------------------
+5. M3 - ADMIN: MOVIES AND SHOWS
+--------------------------------------------------
+
+Files: admin.h, admin.cpp, the M3 block in main.cpp, and the movies and shows part
+       of fileio.cpp
+
+Changes in admin.cpp:
+  - addMovie(): title and genre are read with readString() instead of readText().
+    Why: they are char arrays in our structs, not strings.
+  - addMovie() now asks for the ticket price, and addShow() does not.
+    Why: our plan keeps the price in Movie, not in Show.
+  - addShow(): a free seat is 'O' instead of '0'.
+    Why: the whole team must use the same letter.
+  - addShow(): halls are 1 to 5 instead of 1 to 10.
+    Why: our plan says 5 halls.
+  - addMovie() and addShow(): added saveAll().
+    Why: so the new movie or show is saved in the file.
+  - removed the test viewMoviesAndShows().
+    Why: M5 has the real one with the same name.
+  - removed readText().
+    Why: nothing uses it after the first change.
+
+Changes in runAdminSession() (main.cpp):
+  - option 5 is "Reports" instead of "Save to files".
+    Why: the menu had no way to open M6's reports, and saving is automatic now.
+
+Changes in saveMoviesAndShows() and loadMoviesAndShows() (fileio.cpp):
+  - the price is saved with the movie, and title and genre are read as char arrays.
+    Why: the same two struct reasons as above.
+  - added 3 checks that stop loading if a file is empty, damaged or cut off.
+    Why: a wrong count would write outside the arrays.
+  - the "Saved" and "Loaded" messages are turned off.
+    Why: "Saved" would appear after every booking. loadAll() prints one message.
+
+Console version, all used:
+  runAdminSession, addMovie, addShow, findMovieById, hallTimeClash, readPrice,
+  printTime, printSeatMap, saveMoviesAndShows, loadMoviesAndShows
+
+Window version:
+  Used directly:  findMovieById, hallTimeClash (and printTime inside it),
+                  saveMoviesAndShows and loadMoviesAndShows (through saveAll and loadAll)
+  Written again:  addMovie -> saveMovie() in gui/rules.cpp
+                  addShow  -> saveShow() in gui/rules.cpp
+                  the admin menu and forms -> gui/screens_admin.cpp
+                  printSeatMap -> the admin can click a show to see its seats
+
+
+--------------------------------------------------
+6. M4 - BOOKING AND TICKETS
+--------------------------------------------------
+
+Files: booking.h, booking.cpp, and the M4 block in main.cpp
+
+Changes:
+  - bookSeats() and displayShows(): the price is read from the movie, not the show.
+    Why: our plan keeps the price in Movie.
+  - displaySeatMap(): the line under the map says "O = Available" instead of "0".
+    Why: the whole team must use the same letter.
+  - bookSeats(): added saveAll() after a booking.
+    Why: so the booking is saved in the file.
+  - removed findMovieById().
+    Why: M3 has the same function.
+  - removed nextBookingId() and readNonEmptyText().
+    Why: data.cpp already has nextBookingId(), and only M4's test main() used the other.
+  - runBookingFlow() was not edited, only moved to main.cpp.
+
+Console version, all used:
+  runBookingFlow, bookSeats, displayShows, displaySeatMap, isSeatValid, printTicket,
+  viewCustomerBookings, findShowIndexById, countFreeSeats
+  (M6's viewMyBookings and reports also use M4's functions)
+
+Window version:
+  Used directly:  findShowIndexById, countFreeSeats
+  Written again:  bookSeats -> saveBooking() in gui/rules.cpp. It has the same steps:
+                  check every seat first, then mark the seats, then add the booking
+                  the 10% discount for 4 tickets -> findDiscount() in gui/rules.cpp
+                  the seat map, ticket and bookings list -> gui/screens_customer.cpp
+
+
+--------------------------------------------------
+7. M5 - BROWSE AND SEARCH
+--------------------------------------------------
+
+Files: customer.h, customer.cpp, and the M5 block in main.cpp
+
+Changes:
+  - searchMovie(): removed .c_str() in two lines.
+    Why: title and genre are char arrays now, not strings.
+  - printMovieWithShows(): prices end with EGP instead of starting with $.
+    Why: M4's tickets use EGP.
+  - rows, cols, nameSize and freeSeat take their values from data.h.
+    Why: M5's code can keep its own names.
+  - runCustomerSession(): options 3 and 4 open M4's booking and M6's cancel.
+    Why: they only printed a message that said the part goes here.
+  - added one #define line at the top of the file.
+    Why: Visual Studio refuses strcpy without it.
+
+Console version, all used:
+  runCustomerSession, viewMoviesAndShows, searchMovie, printMovieWithShows,
+  countFreeSeats, toLower
+
+Window version:
+  Used directly:  toLower
+  Written again:  searchMovie -> movieMatches() in gui/rules.cpp
+                  viewMoviesAndShows and the customer menu -> gui/screens_customer.cpp
+
+Note: M4 and M5 both wrote countFreeSeats(). Both were kept, because C++ allows the
+same name with different parameters: M4's takes the show's place in the array, and
+M5's takes the show itself.
+
+
+--------------------------------------------------
+8. M6 - CANCEL AND REPORTS
+--------------------------------------------------
+
+Files: reports.h, reports.cpp, and the M6 block in main.cpp
+
+Changes:
+  - cancelBooking(): added saveAll() after a cancel.
+    Why: so the cancel is saved in the file.
+  - Nothing else inside M6's functions was edited.
+  - countBooked() from our plan was removed from reports.h.
+    Why: M6 counts the booked seats inside occupancyReport().
+
+Console version, all used:
+  runCancelFlow, runReportsMenu, viewMyBookings, cancelBooking, occupancyReport,
+  revenueReport
+
+Window version:
+  Used directly:  cancelBooking (the window asks for a second click first)
+  Written again:  revenueReport -> movieRevenue() in gui/rules.cpp
+                  the reports screens -> gui/screens_admin.cpp
+                  viewMyBookings -> gui/screens_customer.cpp
+
+Difference between the versions: the window's occupancy report also shows the movie,
+hall and time of each show. The console report shows the show ID and the seat numbers.
+
+
+--------------------------------------------------
+9. SUMMARY
+--------------------------------------------------
+
+Member   Edits inside their functions          Used directly in the window version
+M2       1 added line                          checkLogin, findUserByName
+M3       price, char arrays, 'O', halls,       findMovieById, hallTimeClash,
+         reports option, file checks           save and load movies and shows
+M4       price, 'O', 1 added line              findShowIndexById, countFreeSeats
+M5       .c_str(), EGP, menu options 3 and 4   toLower
+M6       1 added line                          cancelBooking
+
+If a rule changes (for example the discount), change it in the member's function AND
+in gui/rules.cpp, because the window version has its own copy of the rules.

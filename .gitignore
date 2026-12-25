@@ -27,3 +27,6 @@ x86/
 
 # Window version build
 gui_app/
+
+# Keep the list of changes
+!changes.txt
