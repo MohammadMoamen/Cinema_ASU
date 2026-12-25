@@ -21,3 +21,6 @@ x86/
 
 # Saved data files (bonus file I/O)
 *.txt
+
+# Keep the original parts from the team
+!Teamwork/*.txt

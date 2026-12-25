@@ -1,23 +1,17 @@
-// customer.h - browsing movies and shows (owner: M5)
+// customer.h - browse and search the movies (owner: M5)
+//
+// CHANGES (by M1 while joining):
+//   - toLowerCopy() is now toLower(), and countFreeSeats() takes a Show: this is how M5 wrote them
+//   - added printMovieWithShows(): M5 uses it in browse and search
 #ifndef CUSTOMER_H
 #define CUSTOMER_H
 
-// Prints every movie with its shows and free seats.
-// Returns: nothing.
-void viewMoviesAndShows();
+#include "data.h"
 
-// Asks for a word and prints movies whose title contains it (case-insensitive).
-// Returns: nothing.
+void toLower(char str[]);
+int countFreeSeats(Show show);
+void printMovieWithShows(int movieIndex);
+void viewMoviesAndShows();
 void searchMovie();
 
-// Copies src into dst with all letters changed to lowercase.
-// Parameters: src - original text; dst - receives the lowercase copy (same size as src).
-// Returns: nothing.
-void toLowerCopy(const char src[], char dst[]);
-
-// Counts free ('O') seats in one show.
-// Parameters: showIndex - position in shows[].
-// Returns: the number of free seats.
-int countFreeSeats(int showIndex);
-
-#endif // CUSTOMER_H
+#endif

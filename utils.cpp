@@ -1,121 +1,101 @@
-// utils.cpp - safe input helpers and screen helpers (owner: M1)
-#define _CRT_SECURE_NO_WARNINGS   // lets Visual Studio accept strcpy
+// utils.cpp - input and screen helpers (owner: M1)
 #include <iostream>
 #include <limits>
-#include <cstring>
+#include <cstdlib>
 #include "utils.h"
 using namespace std;
 
-// Throws away everything left on the current input line (up to and including Enter).
-// Parameters: none. Returns: nothing.
-static void clearLine() {
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-}
-
-// Reads a whole number between min and max (inclusive).
-// Rejects letters (e.g. "abc"), extra text (e.g. "3x") and out-of-range values.
-// Parameters: min, max - the allowed range.
-// Returns: the valid number (or min if input has ended).
+// Reads a whole number, and asks again for letters or a number out of range
+// Parameters: min, max - the allowed range
+// Returns: the correct number
 int readInt(int min, int max) {
-    int value;
+    int x;
     while (true) {
-        cin >> value;
-        if (cin.eof()) {
-            return min;   // no more input (e.g. window closed): pick a safe value
-        }
-        if (cin.fail() || cin.peek() != '\n') {
-            cin.clear();
-            clearLine();
-            cout << "Invalid input. Please enter a number: ";
-            continue;
-        }
-        clearLine();   // remove the Enter so getline works afterwards
-        if (value < min || value > max) {
-            cout << "Please enter a number between " << min << " and " << max << ": ";
-            continue;
-        }
-        return value;
+        cin >> x;
+        if (cin.eof()) exit(0);                                // the input was closed
+        bool bad = cin.fail() || cin.peek() != '\n';           // letters, or something like 3x
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');   // clear the line so getline works after
+        if (!bad && x >= min && x <= max) return x;
+        cout << "Enter a number from " << min << " to " << max << ": ";
     }
 }
 
-// Reads a decimal number between min and max (inclusive). Same rules as readInt.
-// Parameters: min, max - the allowed range.
-// Returns: the valid number (or min if input has ended).
+// Same as readInt, but prints a message first
+// Parameters: prompt - the message, min, max - the allowed range
+// Returns: the correct number
+int readInt(const char prompt[], int min, int max) {
+    cout << prompt;
+    return readInt(min, max);
+}
+
+// Reads a decimal number, and asks again for letters or a number out of range
+// Parameters: min, max - the allowed range
+// Returns: the correct number
 double readDouble(double min, double max) {
-    double value;
+    double x;
     while (true) {
-        cin >> value;
-        if (cin.eof()) {
-            return min;
-        }
-        if (cin.fail() || cin.peek() != '\n') {
-            cin.clear();
-            clearLine();
-            cout << "Invalid input. Please enter a number: ";
-            continue;
-        }
-        clearLine();
-        if (value < min || value > max) {
-            cout << "Please enter a number between " << min << " and " << max << ": ";
-            continue;
-        }
-        return value;
+        cin >> x;
+        if (cin.eof()) exit(0);
+        bool bad = cin.fail() || cin.peek() != '\n';
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        if (!bad && x >= min && x <= max) return x;
+        cout << "Enter a number from " << min << " to " << max << ": ";
     }
 }
 
-// Reads one line of text into buf. Text longer than size - 1 is cut off.
-// Re-prompts if the line is empty.
-// Parameters: buf - where the text is stored; size - length of buf.
-// Returns: nothing.
-void readString(char buf[], int size) {
+// Reads one line of text, and asks again if it is empty or too long
+// Parameters: text - filled with the line, size - the size of the text array
+// Returns: nothing
+void readString(char text[], int size) {
     while (true) {
-        cin.getline(buf, size);
-        if (cin.eof() && buf[0] == '\0') {
-            return;   // no more input
-        }
-        if (cin.fail()) {
-            // line was longer than the buffer: keep what fits, drop the rest
+        cin.getline(text, size);
+        if (cin.eof()) exit(0);
+        if (cin.fail()) {                                      // the line was longer than the array
             cin.clear();
-            clearLine();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Too long (max " << size - 1 << " letters). Try again: ";
         }
-        if (buf[0] == '\0') {
-            cout << "Input cannot be empty. Try again: ";
-            continue;
-        }
-        return;
+        else if (text[0] == '\0') cout << "It cannot be empty. Try again: ";
+        else return;
     }
 }
 
-// Reads y/Y or n/N. Re-prompts on anything else.
-// Parameters: none. Returns: true for yes, false for no.
+// Same as readString, but prints a message first
+// Parameters: prompt - the message, text - filled with the line, size - the size of the text array
+// Returns: nothing
+void readString(const char prompt[], char text[], int size) {
+    cout << prompt;
+    readString(text, size);
+}
+
+// Reads y or n, and asks again for anything else
+// Parameters: none
+// Returns: true for y, false for n
 bool readYesNo() {
-    char answer[10];
+    char t[10];
     while (true) {
-        readString(answer, 10);
-        if (cin.eof()) {
-            return false;
-        }
-        if (strcmp(answer, "y") == 0 || strcmp(answer, "Y") == 0) {
-            return true;
-        }
-        if (strcmp(answer, "n") == 0 || strcmp(answer, "N") == 0) {
-            return false;
-        }
+        readString(t, 10);
+        if ((t[0] == 'y' || t[0] == 'Y') && t[1] == '\0') return true;
+        if ((t[0] == 'n' || t[0] == 'N') && t[1] == '\0') return false;
         cout << "Please type y or n: ";
     }
 }
 
-// Waits until the user presses Enter.
-// Parameters: none. Returns: nothing.
+// Waits until the user presses Enter
+// Parameters: none
+// Returns: nothing
 void pause() {
-    cout << "\nPress Enter to continue...";
-    clearLine();
+    cout << "Press Enter to continue...";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
-// Prints a title between two lines of '=' signs.
-// Parameters: title - the text to show. Returns: nothing.
+// Prints a title between two lines
+// Parameters: title - the text to print
+// Returns: nothing
 void printHeader(const char title[]) {
-    cout << "\n========================================\n";
-    cout << "  " << title << "\n";
-    cout << "========================================\n";
+    cout << "\n========================================" << endl;
+    cout << "  " << title << endl;
+    cout << "========================================" << endl;
 }

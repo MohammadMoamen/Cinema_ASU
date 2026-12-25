@@ -1,25 +1,21 @@
 // booking.h - seat map, booking and tickets (owner: M4)
+//
+// CHANGES (by M1 while joining):
+//   - bookSeats(), isSeatValid() and printTicket() have M4's parameters now
+//   - added displayShows(), findShowIndexById(), countFreeSeats() and
+//     viewCustomerBookings(): M4 wrote them and uses them
 #ifndef BOOKING_H
 #define BOOKING_H
 
-// Prints the seat grid of one show ('O' free, 'X' booked).
-// Parameters: showIndex - position of the show in shows[].
-// Returns: nothing.
+#include "data.h"
+
+int findShowIndexById(int showId);
+int countFreeSeats(int showIndex);
+void displayShows();
 void displaySeatMap(int showIndex);
+bool isSeatValid(int row, int col);
+void printTicket(const Booking& booking, const Movie& movie, const Show& show);
+bool bookSeats(int showId, const char customerName[]);
+void viewCustomerBookings(const char customerName[]);
 
-// Lets the customer pick seats for a show and saves a new booking.
-// Parameters: customerName - who is booking; showIndex - position in shows[].
-// Returns: true if a booking was made.
-bool bookSeats(const char customerName[], int showIndex);
-
-// Checks that row/col are inside the hall and the seat is free.
-// Parameters: showIndex - position in shows[]; row, col - 0-based seat position.
-// Returns: true if the seat can be booked.
-bool isSeatValid(int showIndex, int row, int col);
-
-// Prints a ticket for one booking.
-// Parameters: bookingIndex - position in bookings[].
-// Returns: nothing.
-void printTicket(int bookingIndex);
-
-#endif // BOOKING_H
+#endif

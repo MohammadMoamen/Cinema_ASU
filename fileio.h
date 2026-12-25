@@ -1,35 +1,21 @@
-// fileio.h - BONUS: saving and loading data to text files
-// Owners: users (M2), movies + shows (M3), bookings (M5), loadAll/saveAll (M1).
-// File I/O must NOT be used in main.cpp - call these from your own module.
+// fileio.h - BONUS: save and load the data (not used yet)
+// Do not use file I/O in main.cpp.
+//
+// CHANGES (by M1 while joining):
+//   - saveMovies / saveShows / loadMovies / loadShows are now two functions,
+//     saveMoviesAndShows() and loadMoviesAndShows(): this is how M3 wrote them
 #ifndef FILEIO_H
 #define FILEIO_H
 
-// ---------- M2 ----------
-// Writes users[] to users.txt. Returns: nothing.
-void saveUsers();
-// Reads users.txt into users[]. Returns: true if the file was read.
-bool loadUsers();
+void saveMoviesAndShows();     // written by M3
+bool loadMoviesAndShows();     // written by M3
 
-// ---------- M3 ----------
-// Writes movies[] to movies.txt. Returns: nothing.
-void saveMovies();
-// Reads movies.txt into movies[]. Returns: true if the file was read.
-bool loadMovies();
-// Writes shows[] (including seat maps) to shows.txt. Returns: nothing.
-void saveShows();
-// Reads shows.txt into shows[]. Returns: true if the file was read.
-bool loadShows();
+void saveUsers();              // waiting for M6
+bool loadUsers();              // waiting for M6
+void saveBookings();           // waiting for M6
+bool loadBookings();           // waiting for M6
 
-// ---------- M5 ----------
-// Writes bookings[] to bookings.txt. Returns: nothing.
-void saveBookings();
-// Reads bookings.txt into bookings[]. Returns: true if the file was read.
-bool loadBookings();
+void saveAll();                // M1, after M6 finishes
+bool loadAll();                // M1, after M6 finishes
 
-// ---------- M1 ----------
-// Loads every file. Returns: true only if all files were read.
-bool loadAll();
-// Saves every file. Returns: nothing.
-void saveAll();
-
-#endif // FILEIO_H
+#endif

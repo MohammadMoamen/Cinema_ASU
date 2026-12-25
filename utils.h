@@ -1,29 +1,19 @@
-// utils.h - safe input helpers and screen helpers (owner: M1)
+// utils.h - input and screen helpers (owner: M1)
+//
+// CHANGES AFTER JOINING THE TEAM'S PARTS:
+//   - added readInt with a prompt: M3 and M4 call it this way
+//   - added readString with a prompt: M2 and M5 call it this way
 #ifndef UTILS_H
 #define UTILS_H
 
-// Reads a whole number between min and max (inclusive).
-// Re-prompts on letters or out-of-range values. Always clears the rest
-// of the line, so getline / readString works right after it.
-// Returns: the valid number.
+// Each function is explained in utils.cpp
 int readInt(int min, int max);
-
-// Reads a decimal number between min and max (inclusive). Same rules as readInt.
-// Returns: the valid number.
+int readInt(const char prompt[], int min, int max);
 double readDouble(double min, double max);
-
-// Reads one line of text into buf (at most size - 1 characters).
-// Re-prompts if the line is empty. Returns: nothing.
-void readString(char buf[], int size);
-
-// Reads y/Y or n/N. Re-prompts on anything else.
-// Returns: true for yes, false for no.
+void readString(char text[], int size);
+void readString(const char prompt[], char text[], int size);
 bool readYesNo();
-
-// Waits until the user presses Enter. Returns: nothing.
 void pause();
-
-// Prints a title between two lines of '=' signs. Returns: nothing.
 void printHeader(const char title[]);
 
-#endif // UTILS_H
+#endif

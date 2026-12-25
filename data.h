@@ -1,28 +1,30 @@
-// data.h - shared constants, structs and global arrays (owner: M1)
+// data.h - shared constants, structs and arrays (owner: M1)
 // Any change to this file needs a team vote.
+//
+// CHANGES AFTER JOINING THE TEAM'S PARTS:
+//   - NAME_LEN is now NAME_SIZE, added PASSWORD_SIZE: M2 and M4 use these names
+//   - SEAT_FREE / SEAT_BOOKED are now FREE_SEAT / BOOKED_SEAT: M4 uses these names
+//   - User.isAdmin is now User.role (enum Role): M2 uses it, and it is in our plan
+//   - Booking.active is now Booking.status (enum BookingStatus): M4 uses it, and it is in our plan
 #ifndef DATA_H
 #define DATA_H
 
-// ---------- Sizes ----------
-const int ROWS = 5;                    // rows of seats in every hall
-const int COLS = 8;                    // seats per row
-const int MAX_MOVIES = 20;
-const int MAX_SHOWS = 20;
-const int MAX_BOOKINGS = 50;
-const int MAX_USERS = 30;
-const int MAX_SEATS_PER_BOOKING = 40;  // = ROWS * COLS
-const int NAME_LEN = 50;
+const int ROWS = 5, COLS = 8;                          // seats in every hall
+const int MAX_MOVIES = 20, MAX_SHOWS = 20;
+const int MAX_BOOKINGS = 50, MAX_USERS = 30;
+const int MAX_SEATS_PER_BOOKING = 40;                  // ROWS * COLS
+const int NAME_SIZE = 50, GENRE_SIZE = 30, PASSWORD_SIZE = 30;
 
-// Seat symbols used in Show.seats
-const char SEAT_FREE = 'O';
-const char SEAT_BOOKED = 'X';
+const char FREE_SEAT = 'O', BOOKED_SEAT = 'X';
 
-// ---------- Structs ----------
+enum Role { ADMIN, CUSTOMER };
+enum BookingStatus { ACTIVE, CANCELLED };
+
 struct Movie {
     int id;
-    char title[NAME_LEN];
-    char genre[30];
-    int duration;          // minutes
+    char title[NAME_SIZE];
+    char genre[GENRE_SIZE];
+    int duration;              // in minutes
     double ticketPrice;
 };
 
@@ -30,62 +32,51 @@ struct Show {
     int id;
     int movieId;
     int hall;
-    int hour;              // 0..23
-    int minute;            // 0..59
-    char seats[ROWS][COLS];  // 'O' = free, 'X' = booked
+    int hour;                  // 0 to 23
+    int minute;                // 0 to 59
+    char seats[ROWS][COLS];    // 'O' free, 'X' booked
 };
 
 struct Seat {
-    int row;               // 0-based
-    int col;               // 0-based
+    int row;                   // starts from 0
+    int col;                   // starts from 0
 };
 
 struct Booking {
     int id;
-    char customerName[NAME_LEN];
+    char customerName[NAME_SIZE];
     int showId;
     Seat seats[MAX_SEATS_PER_BOOKING];
     int numSeats;
     double totalPrice;
-    bool active;           // false after cancellation
+    BookingStatus status;
 };
 
 struct User {
     int id;
-    char name[NAME_LEN];
-    char password[30];
-    bool isAdmin;
+    char name[NAME_SIZE];
+    char password[PASSWORD_SIZE];
+    Role role;
 };
 
-// ---------- Global data (defined in data.cpp) ----------
+// The shared arrays and their counters (they are created in data.cpp)
 extern Movie movies[MAX_MOVIES];
 extern int movieCount;
-
 extern Show shows[MAX_SHOWS];
 extern int showCount;
-
 extern Booking bookings[MAX_BOOKINGS];
 extern int bookingCount;
-
 extern User users[MAX_USERS];
 extern int userCount;
 
-// ---------- Functions ----------
-
-// Fills the arrays with sample data (or loads saved files if they exist).
-// Parameters: none. Returns: nothing.
+// Each function is explained in data.cpp
+void addSampleMovie(const char title[], const char genre[], int duration, double price);
+void addSampleShow(int movieId, int hall, int hour, int minute);
+void addSampleUser(const char name[], const char password[], Role role);
 void preloadData();
-
-// Returns the id for a new movie: last movie id + 1, or 1 if there are none.
 int nextMovieId();
-
-// Returns the id for a new show: last show id + 1, or 1 if there are none.
 int nextShowId();
-
-// Returns the id for a new booking: last booking id + 1, or 1 if there are none.
 int nextBookingId();
-
-// Returns the id for a new user: last user id + 1, or 1 if there are none.
 int nextUserId();
 
-#endif // DATA_H
+#endif

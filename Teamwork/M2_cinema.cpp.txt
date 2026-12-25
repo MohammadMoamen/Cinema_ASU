@@ -1,0 +1,305 @@
+// Cinema Ticket Booking System - M2: log in and sign up (single file)
+#include <iostream>
+#include <cstring>
+#include <cstdlib>
+using namespace std;
+
+// ===== M1: constants, struct and shared array (temporary) =====
+const int MAX_USERS = 30;
+const int NAME_SIZE = 50;
+const int PASSWORD_SIZE = 30;
+
+enum Role { ADMIN, CUSTOMER };
+
+struct User
+{
+    int id;
+    char name[NAME_SIZE];
+    char password[PASSWORD_SIZE];
+    Role role;
+};
+
+User users[MAX_USERS];
+int userCount = 0;
+
+// ===== prototypes: M1 helpers (temporary) =====
+void preloadData();
+int nextUserId();
+int readInt(int min, int max);
+void readString(const char prompt[], char text[], int size);
+
+// ===== prototypes: M2 functions =====
+int findUserByName(const char name[]);
+bool checkLogin(const char name[], const char password[], Role role);
+bool adminLogin();
+bool customerLogin(char name[]);
+bool customerSignUp();
+
+// ===== prototypes of every flow (frozen in Stage 0) =====
+bool runAdminLogin(); bool runCustomerEntry(char name[]);           // M2
+void runAdminSession();                                             // M3
+void runBookingFlow(const char name[]);                             // M4
+void runCustomerSession(const char name[]);                         // M5
+void runCancelFlow(const char name[]); void runReportsMenu();       // M6
+void runStartMenu();                                                // M1
+
+// ===== M1: main + start menu (copied from the plan) =====
+int main()
+{
+    preloadData();
+    runStartMenu();
+    cout << "Goodbye!\n";
+    return 0;
+}
+
+void runStartMenu()
+{
+    int choice;
+    do {
+        cout << "\n1. Admin\n2. Customer\n0. Exit\nChoice: ";
+        choice = readInt(0, 2);
+        if (choice == 1 && runAdminLogin()) runAdminSession();
+        if (choice == 2) {
+            char name[NAME_SIZE];
+            if (runCustomerEntry(name)) runCustomerSession(name);
+        }
+    } while (choice != 0);
+}
+
+// ===== M2: login flows =====
+
+// Gives the admin 3 tries to log in.
+// Parameters: none
+// Returns: true after a correct log in, false after 3 wrong tries
+bool runAdminLogin()
+{
+    const int MAX_TRIES = 3;
+
+    cout << "\n--- Admin log in ---\n";
+    for (int tries = 1; tries <= MAX_TRIES; tries++)
+    {
+        if (adminLogin())
+        {
+            cout << "Welcome, admin!\n";
+            return true;
+        }
+        cout << "Wrong name or password. Tries left: " << MAX_TRIES - tries << endl;
+    }
+
+    cout << "Going back to the start menu.\n";
+    return false;
+}
+
+// Runs the customer sub-menu: Log in / Sign up / Back.
+// After a sign up the menu is shown again, so the new customer can log in.
+// Parameters: name - filled with the customer's name after a correct log in
+// Returns: true if the customer logged in, false if they chose Back
+bool runCustomerEntry(char name[])
+{
+    int choice;
+
+    do
+    {
+        cout << "\n--- Customer ---\n1. Log in\n2. Sign up\n0. Back\nChoice: ";
+        choice = readInt(0, 2);
+
+        switch (choice)
+        {
+        case 1:
+            if (customerLogin(name))
+            {
+                cout << "Welcome, " << name << "!\n";
+                return true;
+            }
+            cout << "Wrong name or password.\n";
+            break;
+        case 2:
+            if (customerSignUp())
+                cout << "Account created. You can log in now.\n";
+            break;
+        }
+    } while (choice != 0);
+
+    return false;
+}
+
+// ===== M3: admin session (empty stub) =====
+void runAdminSession() { cout << "[M3 admin menu goes here - logged out]\n"; }
+
+// ===== M4: booking flow (empty stub) =====
+void runBookingFlow(const char name[]) { }
+
+// ===== M5: customer session (empty stub) =====
+void runCustomerSession(const char name[]) { cout << "[M5 customer menu for " << name << " goes here - logged out]\n"; }
+
+// ===== M6: cancel + reports (empty stubs) =====
+void runCancelFlow(const char name[]) { }
+void runReportsMenu() { }
+
+// ===== M2: log in and sign up functions =====
+
+// Searches the users array for a name (linear search).
+// Parameters: name - the name to look for
+// Returns: the index of the user in the array, or -1 if not found
+int findUserByName(const char name[])
+{
+    for (int i = 0; i < userCount; i++)
+    {
+        if (strcmp(users[i].name, name) == 0)   // 0 means the strings are equal
+            return i;
+    }
+    return -1;
+}
+
+// Checks that a user exists, has the right role and typed the right password.
+// Parameters: name, password - what the user typed
+//             role - ADMIN or CUSTOMER
+// Returns: true if all three match, false otherwise
+bool checkLogin(const char name[], const char password[], Role role)
+{
+    int index = findUserByName(name);
+
+    if (index == -1)                  // must be checked before using users[index]
+        return false;
+    if (users[index].role != role)    // a customer cannot log in as an admin
+        return false;
+
+    return strcmp(users[index].password, password) == 0;
+}
+
+// Asks for an admin name and password. This is ONE try only;
+// runAdminLogin() counts the 3 tries.
+// Parameters: none
+// Returns: true if the log in is correct, false otherwise
+bool adminLogin()
+{
+    char name[NAME_SIZE];
+    char password[PASSWORD_SIZE];
+
+    readString("Admin name: ", name, NAME_SIZE);
+    readString("Password: ", password, PASSWORD_SIZE);
+
+    return checkLogin(name, password, ADMIN);
+}
+
+// Asks for a customer name and password (one try).
+// Parameters: name - filled with the typed name. Arrays are passed by
+//             reference, so the caller sees it. Its size must be NAME_SIZE.
+// Returns: true if the log in is correct, false otherwise
+bool customerLogin(char name[])
+{
+    char password[PASSWORD_SIZE];
+
+    readString("Name: ", name, NAME_SIZE);
+    readString("Password: ", password, PASSWORD_SIZE);
+
+    return checkLogin(name, password, CUSTOMER);
+}
+
+// Creates a new customer and adds it to the end of the users array.
+// Refuses when the array is full, the name is empty or already taken,
+// or the password is empty.
+// Parameters: none
+// Returns: true if the account was created, false otherwise
+bool customerSignUp()
+{
+    if (userCount >= MAX_USERS)
+    {
+        cout << "Sorry, no more accounts can be created.\n";
+        return false;
+    }
+
+    User newUser;
+
+    readString("Choose a name: ", newUser.name, NAME_SIZE);
+    if (strlen(newUser.name) == 0 || newUser.name[0] == ' ')
+    {
+        cout << "The name cannot be empty or start with a space.\n";
+        return false;
+    }
+    if (findUserByName(newUser.name) != -1)
+    {
+        cout << "This name is already taken.\n";
+        return false;
+    }
+
+    readString("Choose a password: ", newUser.password, PASSWORD_SIZE);
+    if (strlen(newUser.password) == 0)
+    {
+        cout << "The password cannot be empty.\n";
+        return false;
+    }
+
+    newUser.id = nextUserId();
+    newUser.role = CUSTOMER;
+
+    users[userCount] = newUser;   // the first free slot is at userCount
+    userCount++;
+    return true;
+}
+
+// ===== M1: sample data (temporary) =====
+
+// Adds the sample users: 1 admin and 1 customer.
+void preloadData()
+{
+    User admin = { 1, "admin", "admin123", ADMIN };
+    User customer = { 2, "Mona", "mona123", CUSTOMER };
+    users[0] = admin;
+    users[1] = customer;
+    userCount = 2;
+}
+
+// Returns: the next free user id (last id + 1)
+int nextUserId()
+{
+    if (userCount == 0)
+        return 1;
+    return users[userCount - 1].id + 1;
+}
+
+// ===== M1: input helpers (temporary) =====
+
+// Reads one line of text. Asks again if the line is too long.
+// Parameters: prompt - message to show, text - filled with the line,
+//             size - size of the text array
+void readString(const char prompt[], char text[], int size)
+{
+    cout << prompt;
+    cin.getline(text, size);
+    while (cin.fail())              // the line was too long for the array
+    {
+        if (cin.eof())              // no more input at all
+            exit(0);
+        cin.clear();                // reset the error
+        cin.ignore(10000, '\n');    // throw away the rest of the line
+        cout << "Too long (max " << size - 1 << " characters). Try again: ";
+        cin.getline(text, size);
+    }
+}
+
+// Reads a whole number from min to max (min must be 0 or more).
+// Asks again for letters, empty lines and out-of-range numbers.
+// Returns: the valid number
+int readInt(int min, int max)
+{
+    while (true)
+    {
+        char text[10];
+        readString("", text, 10);
+
+        int value = 0;
+        bool valid = text[0] != '\0';
+        for (int i = 0; text[i] != '\0'; i++)
+        {
+            if (text[i] < '0' || text[i] > '9')
+                valid = false;
+            else
+                value = value * 10 + (text[i] - '0');
+        }
+
+        if (valid && value >= min && value <= max)
+            return value;
+        cout << "Enter a number from " << min << " to " << max << ": ";
+    }
+}

@@ -1,23 +1,19 @@
-// admin.h - admin features: movies and shows (owner: M3)
+// admin.h - add movies and shows (owner: M3)
+//
+// CHANGES (by M1 while joining):
+//   - hallTimeClash() also takes the duration: this is how M3 wrote it
+//   - added readPrice(), printTime() and printSeatMap(): M3's own helpers
 #ifndef ADMIN_H
 #define ADMIN_H
 
-// Asks for movie details and adds a new movie to movies[].
-// Returns: nothing.
-void addMovie();
+#include <string>
 
-// Asks for show details (movie, hall, time) and adds a new show to shows[].
-// Returns: nothing.
-void addShow();
-
-// Searches movies[] for a movie with this id.
-// Parameters: id - the movie id.
-// Returns: the index in movies[], or -1 if not found.
+double readPrice(std::string prompt);
+void printTime(int hour, int minute);
 int findMovieById(int id);
+bool hallTimeClash(int hall, int hour, int minute, int duration);
+void addMovie();
+void addShow();
+void printSeatMap();
 
-// Checks if another show already uses this hall at this time.
-// Parameters: hall, hour, minute of the new show.
-// Returns: true if there is a clash.
-bool hallTimeClash(int hall, int hour, int minute);
-
-#endif // ADMIN_H
+#endif

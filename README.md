@@ -6,12 +6,16 @@ Console cinema ticket booking system in C++17 — CSE141 team project.
 
 | Member | Role | Files owned | main.cpp block |
 |---|---|---|---|
-| M1 | Core data and integration lead | `data.h/.cpp`, `utils.h/.cpp`, `loadAll`/`saveAll` in `fileio.cpp`, README, build files | `runStartMenu`, `main` |
-| M2 | Login and sign-up | `auth.h/.cpp`, `saveUsers`/`loadUsers` in `fileio.cpp` | `runAdminLogin`, `runCustomerEntry` |
-| M3 | Admin: movies and shows | `admin.h/.cpp`, `saveMovies`/`loadMovies`/`saveShows`/`loadShows` in `fileio.cpp` | `runAdminSession` |
+| M1 | Core data and integration lead | `data.h/.cpp`, `utils.h/.cpp`, `loadAll`/`saveAll` in `fileio.cpp` (after M6), README, build files | `runStartMenu`, `main` |
+| M2 | Login and sign-up | `auth.h/.cpp` | `runAdminLogin`, `runCustomerEntry` |
+| M3 | Admin: movies and shows | `admin.h/.cpp`, `saveMoviesAndShows`/`loadMoviesAndShows` in `fileio.cpp` | `runAdminSession` |
 | M4 | Seat map and booking | `booking.h/.cpp` | `runBookingFlow` |
-| M5 | Customer browsing | `customer.h/.cpp`, `saveBookings`/`loadBookings` in `fileio.cpp` | `runCustomerSession` |
-| M6 | Cancellation and reports | `reports.h/.cpp` | `runCancelFlow`, `runReportsMenu` |
+| M5 | Customer browsing | `customer.h/.cpp` | `runCustomerSession` |
+| M6 | Cancellation and reports | `reports.h/.cpp`, users and bookings in `fileio.cpp` | `runCancelFlow`, `runReportsMenu` |
+
+**Status:** M1 to M5 are joined. M6 (cancel, reports, users/bookings files) is still a stub,
+and save/load is not switched on yet. The original parts are in `Teamwork/`, and the changes made
+while joining are listed at the top of each file and marked with `CHANGED`.
 
 Every function that isn't finished yet prints `TODO: <function> (Mx)` and returns a safe value,
 so the program always compiles and runs.
@@ -38,7 +42,7 @@ so the program always compiles and runs.
 ### Visual Studio
 1. Create a new **Console App** (C++) project.
 2. Delete the `.cpp` file Visual Studio creates for you.
-3. Add every `.cpp` and `.h` file from this folder to the project
+3. Add every `.cpp` and `.h` file from this folder (not from `Teamwork/`) to the project
    (*Project → Add Existing Item…*).
 4. Set *Project → Properties → C/C++ → Language → C++ Language Standard* to **ISO C++17**.
 5. Build and run (Ctrl+F5).
@@ -64,6 +68,6 @@ On Windows you can also double-click or run `build.bat`.
 
 Loaded by `preloadData()` in `data.cpp` (only if `loadAll()` doesn't load saved files):
 
-- 3 movies: *The Last Orbit* (Sci-Fi), *Laugh Lines* (Comedy), *Nile Shadows* (Thriller)
-- 4 shows in halls 1–3. The seat map is 5 rows × 8 seats, with `O` for free and `X` for booked.
+- 10 movies: *Inception*, *The Lion King*, *The Dark Knight*, and 7 engineering, college and programming memes
+- 11 shows in halls 1–4. The seat map is 5 rows × 8 seats, with `O` for free and `X` for booked.
 - No bookings

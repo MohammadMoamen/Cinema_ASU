@@ -1,36 +1,164 @@
-// admin.cpp - admin features: movies and shows (owner: M3)
+// admin.cpp - add movies and shows (owner: M3)
+//
+// CHANGES (by M1 while joining, each edited line is marked with CHANGED):
+//   - removed main(), the structs, the sample data and readInt(): they are shared now
+//   - removed readText(): it returns a string, but title and genre are char arrays now,
+//     so addMovie() uses the shared readString()
+//   - removed the test viewMoviesAndShows(): M5 has the real one with the same name
+//   - the ticket price is asked in addMovie(), not addShow(): our plan keeps it in Movie
+//   - a free seat is FREE_SEAT ('O'), not '0': the whole team must use the same letter
+//   - the hall is from 1 to 5, not 1 to 10: our plan says 5 halls
+//   - moved runAdminSession() to main.cpp, and save / load to fileio.cpp
 #include <iostream>
+#include <string>
 #include "admin.h"
 #include "data.h"
 #include "utils.h"
 using namespace std;
 
-// Asks for movie details and adds a new movie to movies[].
-// Returns: nothing.
-void addMovie() {
-    cout << "TODO: addMovie (M3)\n";
+double readPrice(string prompt) {
+    double x;
+    while (true) {
+        cout << prompt;
+        cin >> x;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Please enter a number.\n";
+        } else if (x <= 0) {
+            cout << "Price must be more than 0.\n";
+        } else {
+            cin.ignore(1000, '\n');
+            return x;
+        }
+    }
 }
 
-// Asks for show details (movie, hall, time) and adds a new show to shows[].
-// Returns: nothing.
-void addShow() {
-    cout << "TODO: addShow (M3)\n";
+// Prints a time like 9:5 as 09:05
+void printTime(int hour, int minute) {
+    if (hour < 10) cout << "0";
+    cout << hour << ":";
+    if (minute < 10) cout << "0";
+    cout << minute;
 }
 
-// Searches movies[] for a movie with this id.
-// Parameters: id - the movie id.
-// Returns: the index in movies[], or -1 if not found.
+// Returns the position of the movie in the array, or -1 if not found.
 int findMovieById(int id) {
-    cout << "TODO: findMovieById (M3)\n";
-    (void)id;   // unused until implemented
+    for (int i = 0; i < movieCount; i++) {
+        if (movies[i].id == id) {
+            return i;
+        }
+    }
     return -1;
 }
 
-// Checks if another show already uses this hall at this time.
-// Parameters: hall, hour, minute of the new show.
-// Returns: true if there is a clash.
-bool hallTimeClash(int hall, int hour, int minute) {
-    cout << "TODO: hallTimeClash (M3)\n";
-    (void)hall; (void)hour; (void)minute;   // unused until implemented
+// Returns true if the hall is already busy during the new show.
+bool hallTimeClash(int hall, int hour, int minute, int duration) {
+    int newStart = hour * 60 + minute;      // e.g. 15:30 -> 930
+    int newEnd   = newStart + duration;
+
+    for (int i = 0; i < showCount; i++) {
+        if (shows[i].hall == hall) {
+            int movieIndex = findMovieById(shows[i].movieId);
+            int oldStart = shows[i].hour * 60 + shows[i].minute;
+            int oldEnd   = oldStart + movies[movieIndex].duration;
+
+            // Two shows clash if each one starts before the other ends
+            if (newStart < oldEnd && oldStart < newEnd) {
+                cout << "Clash with show " << shows[i].id << " ("
+                     << movies[movieIndex].title << " at ";
+                printTime(shows[i].hour, shows[i].minute);
+                cout << ").\n";
+                return true;
+            }
+        }
+    }
     return false;
+}
+
+void addMovie() {
+    if (movieCount == MAX_MOVIES) {
+        cout << "Movie list is full.\n";
+        return;
+    }
+    Movie m;
+    m.id = movieCount + 1;
+    readString("Title: ", m.title, NAME_SIZE);     // CHANGED: title is a char array
+    readString("Genre: ", m.genre, GENRE_SIZE);    // CHANGED: genre is a char array
+    m.duration = readInt("Duration (minutes): ", 1, 300);
+    m.ticketPrice = readPrice("Ticket price: ");   // CHANGED: moved here from addShow()
+
+    movies[movieCount] = m;
+    movieCount++;
+    cout << "Movie added with ID " << m.id << ".\n";
+}
+
+void addShow() {
+    if (showCount == MAX_SHOWS) {
+        cout << "Show list is full.\n";
+        return;
+    }
+
+    // 1) show the movies
+    cout << "\nMovies:\n";
+    for (int i = 0; i < movieCount; i++) {
+        cout << "  [" << movies[i].id << "] " << movies[i].title
+             << " (" << movies[i].duration << " min)\n";
+    }
+
+    // 2) pick a movie that exists
+    int movieId = readInt("Movie ID: ", 1, 1000);
+    int movieIndex = findMovieById(movieId);
+    if (movieIndex == -1) {
+        cout << "No movie with that ID.\n";
+        return;
+    }
+
+    // 3) hall and time
+    int hall   = readInt("Hall (1-5): ", 1, 5);    // CHANGED: was 1-10, our plan says 1-5
+    int hour   = readInt("Hour (0-23): ", 0, 23);
+    int minute = readInt("Minute (0-59): ", 0, 59);
+
+    // 4) no clash
+    if (hallTimeClash(hall, hour, minute, movies[movieIndex].duration)) {
+        cout << "Hall is busy at that time. Show not added.\n";
+        return;
+    }
+
+    // 5) price
+    // CHANGED: moved to addMovie(), the price is in Movie
+
+    // 6) create the show, every seat 'O'
+    Show s;
+    s.id = showCount + 1;
+    s.movieId = movieId;
+    s.hall = hall;
+    s.hour = hour;
+    s.minute = minute;
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            s.seats[r][c] = FREE_SEAT;             // CHANGED: was '0'
+        }
+    }
+    shows[showCount] = s;
+    showCount++;
+    cout << "Show added with ID " << s.id << ".\n";
+}
+
+void printSeatMap() {
+    int id = readInt("Show ID: ", 1, 1000);
+    for (int i = 0; i < showCount; i++) {
+        if (shows[i].id == id) {
+            cout << "\n    1 2 3 4 5 6 7 8\n";
+            for (int r = 0; r < ROWS; r++) {
+                cout << "  " << char('A' + r) << " ";
+                for (int c = 0; c < COLS; c++) {
+                    cout << shows[i].seats[r][c] << " ";
+                }
+                cout << "\n";
+            }
+            return;
+        }
+    }
+    cout << "No show with that ID.\n";
 }

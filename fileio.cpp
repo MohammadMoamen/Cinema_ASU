@@ -1,68 +1,117 @@
-// fileio.cpp - BONUS: saving and loading data to text files
-// Each function is owned by the member named in its comment.
-// All functions are stubs for now. While loadAll() returns false,
-// preloadData() uses the built-in sample data.
+// fileio.cpp - BONUS: save and load the data (not used yet)
+//
+// CHANGES (by M1 while joining, each edited line is marked with CHANGED):
+//   - moved M3's save and load functions here: file I/O must stay out of main.cpp
+//   - the price is saved with the movie, not the show: our plan keeps it in Movie
+//   - title and genre are read as char arrays: no strings inside our structs
+//   - NOT switched on yet: saving the seats without the bookings would make them disagree
 #include <iostream>
+#include <fstream>
 #include "fileio.h"
 #include "data.h"
 using namespace std;
 
-// ===================== M2: users =====================
-
-// Writes users[] to users.txt. Returns: nothing.
-void saveUsers() {
-    cout << "TODO: saveUsers (M2)\n";
-}
-
-// Reads users.txt into users[]. Returns: true if the file was read.
-bool loadUsers() {
-    return false;   // TODO: loadUsers (M2)
-}
-
 // ===================== M3: movies and shows =====================
 
-// Writes movies[] to movies.txt. Returns: nothing.
-void saveMovies() {
-    cout << "TODO: saveMovies (M3)\n";
+// Each value is written on its own line, so reading back is easy.
+void saveMoviesAndShows() {
+    ofstream mf("movies.txt");
+    mf << movieCount << "\n";
+    for (int i = 0; i < movieCount; i++) {
+        mf << movies[i].id << "\n"
+           << movies[i].title << "\n"
+           << movies[i].genre << "\n"
+           << movies[i].duration << "\n"
+           << movies[i].ticketPrice << "\n";       // CHANGED: the price is in Movie
+    }
+    mf.close();
+
+    ofstream sf("shows.txt");
+    sf << showCount << "\n";
+    for (int i = 0; i < showCount; i++) {
+        sf << shows[i].id << " " << shows[i].movieId << " " << shows[i].hall << " "
+           << shows[i].hour << " " << shows[i].minute << "\n";   // CHANGED: no price here
+        for (int r = 0; r < ROWS; r++) {          // seat map: one row per line
+            for (int c = 0; c < COLS; c++) {
+                sf << shows[i].seats[r][c];
+            }
+            sf << "\n";
+        }
+    }
+    sf.close();
+    cout << "Saved " << movieCount << " movies and " << showCount << " shows.\n";
 }
 
-// Reads movies.txt into movies[]. Returns: true if the file was read.
-bool loadMovies() {
-    return false;   // TODO: loadMovies (M3)
+bool loadMoviesAndShows() {
+    ifstream mf("movies.txt");
+    ifstream sf("shows.txt");
+    if (!mf || !sf) return false;      // files don't exist yet
+
+    mf >> movieCount;
+    for (int i = 0; i < movieCount; i++) {
+        mf >> movies[i].id;
+        mf.ignore();                    // skip the end of the line
+        mf.getline(movies[i].title, NAME_SIZE);     // CHANGED: title is a char array
+        mf.getline(movies[i].genre, GENRE_SIZE);    // CHANGED: genre is a char array
+        mf >> movies[i].duration >> movies[i].ticketPrice;   // CHANGED: the price is in Movie
+    }
+
+    sf >> showCount;
+    for (int i = 0; i < showCount; i++) {
+        sf >> shows[i].id >> shows[i].movieId >> shows[i].hall
+           >> shows[i].hour >> shows[i].minute;   // CHANGED: no price here
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                sf >> shows[i].seats[r][c];
+            }
+        }
+    }
+    cout << "Loaded " << movieCount << " movies and " << showCount << " shows.\n";
+    return true;
 }
 
-// Writes shows[] (including seat maps) to shows.txt. Returns: nothing.
-void saveShows() {
-    cout << "TODO: saveShows (M3)\n";
+// ===================== M6: users and bookings (waiting for M6) =====================
+
+// Will save the users array to a file
+// Parameters: none
+// Returns: nothing
+void saveUsers() {
+    cout << "TODO: saveUsers (M6)" << endl;
 }
 
-// Reads shows.txt into shows[]. Returns: true if the file was read.
-bool loadShows() {
-    return false;   // TODO: loadShows (M3)
+// Will load the users array from a file
+// Parameters: none
+// Returns: false until M6 writes it
+bool loadUsers() {
+    return false;
 }
 
-// ===================== M5: bookings =====================
-
-// Writes bookings[] to bookings.txt. Returns: nothing.
+// Will save the bookings array to a file
+// Parameters: none
+// Returns: nothing
 void saveBookings() {
-    cout << "TODO: saveBookings (M5)\n";
+    cout << "TODO: saveBookings (M6)" << endl;
 }
 
-// Reads bookings.txt into bookings[]. Returns: true if the file was read.
+// Will load the bookings array from a file
+// Parameters: none
+// Returns: false until M6 writes it
 bool loadBookings() {
-    return false;   // TODO: loadBookings (M5)
+    return false;
 }
 
-// ===================== M1: everything at once =====================
+// ===================== M1: all files (after M6 finishes) =====================
 
-// Loads every file. Returns: true only if all files were read.
-// (Stub: returns false so the sample data is used. Silent on purpose,
-//  because it runs at every start-up.)
-bool loadAll() {
-    return false;   // TODO: loadAll (M1) - call the four load functions
-}
-
-// Saves every file. Returns: nothing.
+// Will save all the arrays
+// Parameters: none
+// Returns: nothing
 void saveAll() {
-    cout << "TODO: saveAll (M1)\n";
+    cout << "TODO: saveAll (M1, waiting for M6)" << endl;
+}
+
+// Will load all the arrays
+// Parameters: none
+// Returns: false for now, so preloadData() uses the sample data
+bool loadAll() {
+    return false;
 }
