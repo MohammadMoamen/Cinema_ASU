@@ -9,8 +9,11 @@ using namespace std;
 // Parameters: min, max - the allowed range
 // Returns: the correct number
 int readInt(int min, int max) {
+    // x is changed only by cin, and the loop runs until the number is correct
     int x;
     while (true) {
+        // cin fails if the user types letters. peek() looks at the next character without taking it,
+        // so 3x is refused too
         cin >> x;
         if (cin.eof()) exit(0);                                // the input was closed
         bool bad = cin.fail() || cin.peek() != '\n';           // letters, or something like 3x
@@ -25,6 +28,7 @@ int readInt(int min, int max) {
 // Parameters: prompt - the message, min, max - the allowed range
 // Returns: the correct number
 int readInt(const char prompt[], int min, int max) {
+    // print the message, then let the first readInt do the work
     cout << prompt;
     return readInt(min, max);
 }
@@ -33,6 +37,7 @@ int readInt(const char prompt[], int min, int max) {
 // Parameters: min, max - the allowed range
 // Returns: the correct number
 double readDouble(double min, double max) {
+    // the same steps as readInt, but for a number like 85.5
     double x;
     while (true) {
         cin >> x;
@@ -50,6 +55,7 @@ double readDouble(double min, double max) {
 // Returns: nothing
 void readString(char text[], int size) {
     while (true) {
+        // getline reads spaces too, but cin >> text would stop at the first space
         cin.getline(text, size);
         if (cin.eof()) exit(0);
         if (cin.fail()) {                                      // the line was longer than the array
@@ -74,6 +80,7 @@ void readString(const char prompt[], char text[], int size) {
 // Parameters: none
 // Returns: true for y, false for n
 bool readYesNo() {
+    // read a full line, then accept it only if it is exactly one letter
     char t[10];
     while (true) {
         readString(t, 10);

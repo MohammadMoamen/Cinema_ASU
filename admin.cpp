@@ -18,11 +18,15 @@
 #include "fileio.h"
 using namespace std;
 
+// Reads a price, and asks again for letters or a price that is not more than 0.
+// Parameters: prompt - the message to print
+// Returns: the correct price
 double readPrice(string prompt) {
     double x;
     while (true) {
         cout << prompt;
         cin >> x;
+        // letters were typed: clear() turns cin on again, ignore() throws the wrong line away
         if (cin.fail()) {
             cin.clear();
             cin.ignore(1000, '\n');
@@ -30,6 +34,7 @@ double readPrice(string prompt) {
         } else if (x <= 0) {
             cout << "Price must be more than 0.\n";
         } else {
+            // remove the Enter, so the next getline does not read an empty line
             cin.ignore(1000, '\n');
             return x;
         }
@@ -38,6 +43,7 @@ double readPrice(string prompt) {
 
 // Prints a time like 9:5 as 09:05
 void printTime(int hour, int minute) {
+    // add a 0 before a number that has one digit
     if (hour < 10) cout << "0";
     cout << hour << ":";
     if (minute < 10) cout << "0";
@@ -47,6 +53,7 @@ void printTime(int hour, int minute) {
 // Returns the position of the movie in the array, or -1 if not found.
 int findMovieById(int id) {
     for (int i = 0; i < movieCount; i++) {
+        // we return the place in the array (i), not the id
         if (movies[i].id == id) {
             return i;
         }
@@ -56,10 +63,12 @@ int findMovieById(int id) {
 
 // Returns true if the hall is already busy during the new show.
 bool hallTimeClash(int hall, int hour, int minute, int duration) {
+    // change the times to minutes from midnight, so they are easy to compare
     int newStart = hour * 60 + minute;      // e.g. 15:30 -> 930
     int newEnd   = newStart + duration;
 
     for (int i = 0; i < showCount; i++) {
+        // shows in other halls can never clash
         if (shows[i].hall == hall) {
             int movieIndex = findMovieById(shows[i].movieId);
             int oldStart = shows[i].hour * 60 + shows[i].minute;
@@ -78,11 +87,15 @@ bool hallTimeClash(int hall, int hour, int minute, int duration) {
     return false;
 }
 
+// Asks for a new movie and adds it at the end of the movies array.
+// Parameters: none
+// Returns: nothing
 void addMovie() {
     if (movieCount == MAX_MOVIES) {
         cout << "Movie list is full.\n";
         return;
     }
+    // fill a new movie, then copy it to the first empty place
     Movie m;
     m.id = movieCount + 1;
     readString("Title: ", m.title, NAME_SIZE);     // CHANGED: title is a char array
@@ -96,6 +109,10 @@ void addMovie() {
     cout << "Movie added with ID " << m.id << ".\n";
 }
 
+// Asks for a new show and adds it at the end of the shows array.
+// It leaves without adding anything if a step is wrong.
+// Parameters: none
+// Returns: nothing
 void addShow() {
     if (showCount == MAX_SHOWS) {
         cout << "Show list is full.\n";
@@ -149,12 +166,17 @@ void addShow() {
     cout << "Show added with ID " << s.id << ".\n";
 }
 
+// Asks for a show id and prints its seats, for the admin.
+// Parameters: none
+// Returns: nothing
 void printSeatMap() {
     int id = readInt("Show ID: ", 1, 1000);
     for (int i = 0; i < showCount; i++) {
+        // print the map of this show, then leave the function
         if (shows[i].id == id) {
             cout << "\n    1 2 3 4 5 6 7 8\n";
             for (int r = 0; r < ROWS; r++) {
+                // 'A' + 0 is A, 'A' + 1 is B ..., and char() prints it as a letter
                 cout << "  " << char('A' + r) << " ";
                 for (int c = 0; c < COLS; c++) {
                     cout << shows[i].seats[r][c] << " ";
@@ -164,5 +186,6 @@ void printSeatMap() {
             return;
         }
     }
+    // we only get here if the loop did not find the show
     cout << "No show with that ID.\n";
 }

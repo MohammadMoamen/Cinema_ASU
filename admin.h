@@ -8,6 +8,7 @@
 
 #include <string>
 
+// Each function is explained in admin.cpp
 double readPrice(std::string prompt);
 void printTime(int hour, int minute);
 int findMovieById(int id);

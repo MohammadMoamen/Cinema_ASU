@@ -7,6 +7,7 @@
 #define UTILS_H
 
 // Each function is explained in utils.cpp
+// Two functions can have the same name if their parameters are different (overloading)
 int readInt(int min, int max);
 int readInt(const char prompt[], int min, int max);
 double readDouble(double min, double max);

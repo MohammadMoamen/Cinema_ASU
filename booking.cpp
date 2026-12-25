@@ -19,6 +19,9 @@
 #include "fileio.h"
 using namespace std;
 
+// Finds a show by its id.
+// Parameters: showId - the id to look for
+// Returns: the place of the show in the array, or -1 if not found
 int findShowIndexById(int showId)
 {
     for (int i = 0; i < showCount; i++)
@@ -35,10 +38,14 @@ int findShowIndexById(int showId)
     return -1;
 }
 
+// Counts the free seats of one show.
+// Parameters: showIndex - the place of the show in the array
+// Returns: how many seats are free
 int countFreeSeats(int showIndex)
 {
     int freeCount = 0;
 
+    // look at every seat: the outer loop moves by rows, the inner one by columns
     for (int row = 0; row < ROWS; row++)
     {
         for (int col = 0; col < COLS; col++)
@@ -56,8 +63,12 @@ int countFreeSeats(int showIndex)
     return freeCount;
 }
 
+// Prints the seats of one show, with letters for rows and numbers for columns.
+// Parameters: showIndex - the place of the show in the array
+// Returns: nothing
 void displaySeatMap(int showIndex)
 {
+    // a wrong place would read outside the array
     if (showIndex < 0 || showIndex >= showCount)
     {
         cout << "Cannot display the seat map: invalid show.\n";
@@ -69,6 +80,7 @@ void displaySeatMap(int showIndex)
 
     for (int row = 0; row < ROWS; row++)
     {
+        // 'A' + 0 is A, 'A' + 1 is B ..., and static_cast changes the number back to a letter
         char rowLetter = static_cast<char>('A' + row);
         cout << "   " << rowLetter << "   ";
 
@@ -84,6 +96,9 @@ void displaySeatMap(int showIndex)
     cout << "\nO = Available     X = Booked\n";   // CHANGED: was 0
 }
 
+// Checks that a seat is inside the hall.
+// Parameters: row, col - what the customer typed, starting from 1
+// Returns: true if both are in the range
 bool isSeatValid(int row, int col)
 {
     bool rowIsValid = false;
@@ -109,6 +124,9 @@ bool isSeatValid(int row, int col)
     }
 }
 
+// Prints the ticket of one booking.
+// Parameters: booking, movie, show - sent by const reference: not copied, and cannot be changed
+// Returns: nothing
 void printTicket(const Booking& booking, const Movie& movie, const Show& show)
 {
     cout << "\n===============================================\n";
@@ -120,6 +138,7 @@ void printTicket(const Booking& booking, const Movie& movie, const Show& show)
     cout << "Movie      : " << movie.title << "\n";
     cout << "Hall       : " << show.hall << "\n";
 
+    // setw(2) and setfill('0') print 9:5 as 09:05
     cout << "Show time  : " << setfill('0') << setw(2) << show.hour
          << ":" << setw(2) << show.minute << setfill(' ') << "\n";
 
@@ -127,11 +146,13 @@ void printTicket(const Booking& booking, const Movie& movie, const Show& show)
 
     for (int i = 0; i < booking.numSeats; i++)
     {
+        // the array starts from 0, so row 0, col 0 is printed as A1
         char rowLetter = static_cast<char>('A' + booking.seats[i].row);
         int seatNumber = booking.seats[i].col + 1;
 
         cout << rowLetter << seatNumber;
 
+        // no comma after the last seat
         if (i < booking.numSeats - 1)
         {
             cout << ", ";
@@ -156,9 +177,14 @@ void printTicket(const Booking& booking, const Movie& movie, const Show& show)
     cout << "===============================================\n";
 }
 
+// Books seats in one show: choose the seats, see the price, confirm, then save.
+// Nothing is changed in the arrays until the customer confirms.
+// Parameters: showId - the show, customerName - who is booking
+// Returns: true if the booking was made, false otherwise
 bool bookSeats(int showId, const char customerName[])
 {
 
+    // STEP 1: check everything that could stop the booking
     bool bookingArrayIsFull = bookingCount >= MAX_BOOKINGS;
 
     if (bookingArrayIsFull == true)
@@ -191,13 +217,16 @@ bool bookSeats(int showId, const char customerName[])
         return false;
     }
 
+    // STEP 2: show the seats and ask how many tickets
     displaySeatMap(showIndex);
 
     int ticketCount = readInt("How many tickets do you need? ", 1, freeSeats);
 
+    // STEP 3: choose the seats. They stay in this array and are not booked yet
     Seat selected[MAX_SEATS_PER_BOOKING];
     int selectedCount = 0;
 
+    // continue below means: ask for the same seat again, without counting it
     while (selectedCount < ticketCount)
     {
         cout << "\nChoose seat " << selectedCount + 1 << " of " << ticketCount << ":\n";
@@ -211,6 +240,7 @@ bool bookSeats(int showId, const char customerName[])
             continue;
         }
 
+        // the customer counts from 1, but arrays start from 0
         int arrayRow = row - 1;
         int arrayCol = col - 1;
 
@@ -223,6 +253,7 @@ bool bookSeats(int showId, const char customerName[])
             continue;
         }
 
+        // compare with the seats already chosen in this booking
         bool duplicate = false;
 
         for (int i = 0; i < selectedCount; i++)
@@ -243,6 +274,7 @@ bool bookSeats(int showId, const char customerName[])
             continue;
         }
 
+        // the seat is good, so keep it
         selected[selectedCount].row = arrayRow;
         selected[selectedCount].col = arrayCol;
         selectedCount = selectedCount + 1;
@@ -251,6 +283,7 @@ bool bookSeats(int showId, const char customerName[])
              << col << " added to your selection.\n";
     }
 
+    // STEP 4: find the price, with 10% off for 4 tickets or more
     double ticketPrice = movies[movieIndex].ticketPrice;   // CHANGED: the price is in Movie
     double subtotal = ticketPrice * ticketCount;
     double discount = 0.0;
@@ -264,6 +297,7 @@ bool bookSeats(int showId, const char customerName[])
     double finalTotal = subtotal;
     finalTotal = finalTotal - discount;
 
+    // STEP 5: show the checkout and ask the customer to confirm
     cout << "\n================ CHECKOUT ================\n";
     cout << "Customer       : " << customerName << "\n";
     cout << "Movie          : " << movies[movieIndex].title << "\n";
@@ -271,6 +305,7 @@ bool bookSeats(int showId, const char customerName[])
     cout << "Number of seats: " << ticketCount << "\n";
 
     cout << "Selected seats : ";
+    // print the seats like A1, A2
     for (int i = 0; i < selectedCount; i++)
     {
         cout << static_cast<char>('A' + selected[i].row)
@@ -290,6 +325,7 @@ bool bookSeats(int showId, const char customerName[])
     cout << "FINAL TOTAL    : " << finalTotal << " EGP\n";
     cout << "==========================================\n";
 
+    // leaving here changes nothing, because no seat was marked yet
     int confirm = readInt("1. Confirm booking\n2. Cancel booking\nChoose: ", 1, 2);
 
     bool customerConfirmedBooking = confirm == 1;
@@ -300,6 +336,7 @@ bool bookSeats(int showId, const char customerName[])
         return false;
     }
 
+    // STEP 6: check every seat again before marking any of them, so we never book only some
     for (int i = 0; i < selectedCount; i++)
     {
         int row = selected[i].row;
@@ -316,10 +353,12 @@ bool bookSeats(int showId, const char customerName[])
         }
     }
 
+    // STEP 7: fill the new booking. {} starts everything with 0
     Booking newBooking = {};
     int newBookingId = nextBookingId();
     newBooking.id = newBookingId;
 
+    // strncpy never writes more than the size, and '\0' ends the text
     strncpy(newBooking.customerName, customerName, NAME_SIZE - 1);
     newBooking.customerName[NAME_SIZE - 1] = '\0';
 
@@ -333,6 +372,7 @@ bool bookSeats(int showId, const char customerName[])
         newBooking.seats[i] = selected[i];
     }
 
+    // STEP 8: add the booking to the array, and mark its seats as booked
     bookings[bookingCount] = newBooking;
 
     for (int i = 0; i < selectedCount; i++)
@@ -347,11 +387,15 @@ bool bookSeats(int showId, const char customerName[])
 
     cout << "\nBooking confirmed successfully!\n";
 
+    // the new booking is the last one, so its place is bookingCount - 1
     printTicket(bookings[bookingCount - 1], movies[movieIndex], shows[showIndex]);
 
     return true;
 }
 
+// Prints the tickets of the customer's active bookings.
+// Parameters: customerName - the customer who logged in
+// Returns: nothing
 void viewCustomerBookings(const char customerName[])
 {
     bool found = false;
@@ -360,6 +404,7 @@ void viewCustomerBookings(const char customerName[])
 
     for (int i = 0; i < bookingCount; i++)
     {
+        // strcmp gives 0 when the two names are the same
         bool customerNameMatches = strcmp(bookings[i].customerName, customerName) == 0;
         bool bookingIsActive = bookings[i].status == ACTIVE;
 
@@ -367,6 +412,7 @@ void viewCustomerBookings(const char customerName[])
         {
             found = true;
 
+            // booking -> show -> movie: each one saves the id of the next one
             int showIndex = findShowIndexById(bookings[i].showId);
             if (showIndex == -1)
             {
@@ -389,12 +435,16 @@ void viewCustomerBookings(const char customerName[])
     }
 }
 
+// Prints every show with its movie, hall, time, price and free seats.
+// Parameters: none
+// Returns: nothing
 void displayShows()
 {
     cout << "\n================ AVAILABLE SHOWS ================\n";
 
     for (int i = 0; i < showCount; i++)
     {
+        // the show has only the movie's id, so find the movie to print its title and price
         int movieIdForThisShow = shows[i].movieId;
         int movieIndex = findMovieById(movieIdForThisShow);
 

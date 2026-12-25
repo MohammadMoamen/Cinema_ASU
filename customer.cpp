@@ -20,16 +20,22 @@ const int nameSize = NAME_SIZE;
 const char freeSeat = FREE_SEAT;
 
 // Lowercases a C-string in place.
+// Parameters: str - the text, it is changed itself (arrays are not copied)
+// Returns: nothing
 void toLower(char str[])
 {
+    // '\0' marks the end of the text
     for (int i = 0; str[i] != '\0'; i++)
     {
         if (str[i] >= 'A' && str[i] <= 'Z')
+            // move the letter from the capital letters to the same place in the small ones
             str[i] = str[i] - 'A' + 'a';
     }
 }
 
 // Counts the free seats in one show.
+// Parameters: show - the show itself (M4's countFreeSeats takes its place in the array)
+// Returns: how many seats are free
 int countFreeSeats(Show show)
 {
     int free = 0;
@@ -41,6 +47,8 @@ int countFreeSeats(Show show)
 }
 
 // Prints one movie and its shows with free-seat counts.
+// Parameters: movieIndex - the place of the movie in the array
+// Returns: nothing
 void printMovieWithShows(int movieIndex)
 {
     cout << "[" << movies[movieIndex].id << "] " << movies[movieIndex].title
@@ -48,6 +56,7 @@ void printMovieWithShows(int movieIndex)
          << movies[movieIndex].duration << " min, "
          << movies[movieIndex].ticketPrice << " EGP)\n";   // CHANGED: was $, M4 prints EGP
 
+    // a movie can have many shows, so look at all of them and print the ones with its id
     bool hasShow = false;
     for (int j = 0; j < showCount; j++)
     {
@@ -55,6 +64,7 @@ void printMovieWithShows(int movieIndex)
         {
             hasShow = true;
             cout << "    Show " << shows[j].id << " | Hall " << shows[j].hall << " | ";
+            // print 9:5 as 09:05
             if (shows[j].hour < 10) cout << "0";
             cout << shows[j].hour << ":";
             if (shows[j].minute < 10) cout << "0";
@@ -62,11 +72,14 @@ void printMovieWithShows(int movieIndex)
             cout << " | " << countFreeSeats(shows[j]) << "/" << (rows * cols) << " free\n";
         }
     }
+    // hasShow is still false if the loop found nothing
     if (!hasShow)
         cout << "    (no shows yet)\n";
 }
 
 // Prints every movie with its shows.
+// Parameters: none
+// Returns: nothing
 void viewMoviesAndShows()
 {
     cout << "\n===== MOVIES & SHOWS =====\n";
@@ -75,16 +88,20 @@ void viewMoviesAndShows()
 }
 
 // Searches movies by title or genre, case-insensitive.
+// Parameters: none
+// Returns: nothing
 void searchMovie()
 {
     char keyword[nameSize];
     readString("Search (title or genre): ", keyword, nameSize);
+    // make everything small letters, so "DRAMA" finds "Drama"
     toLower(keyword);
 
     cout << "\n===== SEARCH RESULTS =====\n";
     bool found = false;
     for (int i = 0; i < movieCount; i++)
     {
+        // work on copies, so the real title and genre do not change
         char title[nameSize];
         char genre[nameSize];
         strcpy(title, movies[i].title);    // CHANGED: removed .c_str()
@@ -92,6 +109,7 @@ void searchMovie()
         toLower(title);
         toLower(genre);
 
+        // strstr looks for a text inside another one, and gives NULL if it is not there
         if (strstr(title, keyword) != NULL || strstr(genre, keyword) != NULL)
         {
             found = true;

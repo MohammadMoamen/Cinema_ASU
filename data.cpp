@@ -5,6 +5,8 @@
 #include "fileio.h"
 using namespace std;
 
+// The real arrays. Each one has a counter, because usually not all its places are used.
+// The used places are from 0 to counter - 1, so the counter is also the first empty place
 Movie movies[MAX_MOVIES];
 Show shows[MAX_SHOWS];
 Booking bookings[MAX_BOOKINGS];
@@ -17,6 +19,7 @@ int movieCount = 0, showCount = 0, bookingCount = 0, userCount = 0;
 void addSampleMovie(const char title[], const char genre[], int duration, double price) {
     int i = movieCount;                  // first empty place
     movies[i].id = nextMovieId();
+    // char arrays cannot be copied with =, so we use strcpy
     strcpy(movies[i].title, title);
     strcpy(movies[i].genre, genre);
     movies[i].duration = duration;
@@ -34,6 +37,7 @@ void addSampleShow(int movieId, int hall, int hour, int minute) {
     shows[i].hall = hall;
     shows[i].hour = hour;
     shows[i].minute = minute;
+    // every seat of a new show starts free
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) shows[i].seats[r][c] = FREE_SEAT;
     }
@@ -93,6 +97,7 @@ void preloadData() {
 // Returns: last id + 1, or 1 if there are no movies
 int nextMovieId() {
     if (movieCount == 0) return 1;
+    // the last movie always has the biggest id, because we only add at the end
     return movies[movieCount - 1].id + 1;
 }
 

@@ -22,7 +22,9 @@ using namespace std;
 
 // Each value is written on its own line, so reading back is easy.
 void saveMoviesAndShows() {
+    // ofstream writes to a file. It creates the file, or replaces the old one
     ofstream mf("movies.txt");
+    // the count is written first, so loading knows how many movies to read
     mf << movieCount << "\n";
     for (int i = 0; i < movieCount; i++) {
         mf << movies[i].id << "\n"
@@ -33,6 +35,7 @@ void saveMoviesAndShows() {
     }
     mf.close();
 
+    // the same for the shows, with 5 lines for the seats of each one
     ofstream sf("shows.txt");
     sf << showCount << "\n";
     for (int i = 0; i < showCount; i++) {
@@ -50,7 +53,11 @@ void saveMoviesAndShows() {
     // cout << "Saved " << movieCount << " movies and " << showCount << " shows.\n";
 }
 
+// Reads movies.txt and shows.txt back into the arrays, in the same order they were written.
+// Parameters: none
+// Returns: false if a file is missing or damaged
 bool loadMoviesAndShows() {
+    // ifstream reads from a file
     ifstream mf("movies.txt");
     ifstream sf("shows.txt");
     if (!mf || !sf) return false;      // files don't exist yet
@@ -60,6 +67,7 @@ bool loadMoviesAndShows() {
     for (int i = 0; i < movieCount; i++) {
         mf >> movies[i].id;
         mf.ignore();                    // skip the end of the line
+        // getline is needed because titles have spaces
         mf.getline(movies[i].title, NAME_SIZE);     // CHANGED: title is a char array
         mf.getline(movies[i].genre, GENRE_SIZE);    // CHANGED: genre is a char array
         mf >> movies[i].duration >> movies[i].ticketPrice;   // CHANGED: the price is in Movie
@@ -72,10 +80,12 @@ bool loadMoviesAndShows() {
            >> shows[i].hour >> shows[i].minute;   // CHANGED: no price here
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
+                // >> skips the end of each line, so we read 40 letters one by one
                 sf >> shows[i].seats[r][c];
             }
         }
     }
+    // a stream becomes false if it could not read something
     if (!mf || !sf) return false;      // CHANGED: added, the file ended too early
     // CHANGED: message off, loadAll() prints it
     // cout << "Loaded " << movieCount << " movies and " << showCount << " shows.\n";
@@ -104,6 +114,7 @@ bool loadUsers() {
     f >> userCount;
     if (!f || userCount < 1 || userCount > MAX_USERS) return false;
     for (int i = 0; i < userCount; i++) {
+        // role is saved as a number. We cannot read straight into an enum, so we use an int
         int role;
         f >> users[i].id >> role;
         f.ignore();                                                // skip the end of the line
@@ -120,8 +131,10 @@ bool loadUsers() {
 // Returns: nothing
 void saveBookings() {
     ofstream f("bookings.txt");
+    // fixed and setprecision(2) write prices like 80.00
     f << bookingCount << endl << fixed << setprecision(2);
     for (int i = 0; i < bookingCount; i++) {
+        // 3 lines for each booking: its numbers, the customer's name, then row and col of each seat
         f << bookings[i].id << " " << bookings[i].showId << " " << bookings[i].status << " ";
         f << bookings[i].totalPrice << " " << bookings[i].numSeats << endl;
         f << bookings[i].customerName << endl;
@@ -138,6 +151,7 @@ bool loadBookings() {
     f >> bookingCount;
     if (!f || bookingCount < 0 || bookingCount > MAX_BOOKINGS) return false;
     for (int i = 0; i < bookingCount; i++) {
+        // n is checked before it is used, because a wrong number would write outside the seats array
         int status, n;
         f >> bookings[i].id >> bookings[i].showId >> status >> bookings[i].totalPrice >> n;
         if (!f || n < 1 || n > MAX_SEATS_PER_BOOKING) return false;
@@ -149,6 +163,7 @@ bool loadBookings() {
         for (int j = 0; j < n; j++) {
             int r, c;
             f >> r >> c;
+            // a seat outside the hall means the file is damaged
             if (!f || r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
             bookings[i].seats[j].row = r;
             bookings[i].seats[j].col = c;
@@ -163,6 +178,7 @@ bool loadBookings() {
 // Parameters: none
 // Returns: true if the loaded data fits together
 bool dataFits() {
+    // -1 means the movie or the show with this id does not exist
     for (int i = 0; i < showCount; i++) if (findMovieById(shows[i].movieId) == -1) return false;
     for (int i = 0; i < bookingCount; i++) if (findShowIndexById(bookings[i].showId) == -1) return false;
     return true;
@@ -172,6 +188,7 @@ bool dataFits() {
 // Parameters: none
 // Returns: nothing
 void saveAll() {
+    // all the files are written again each time. It is simple, and our arrays are small
     saveMoviesAndShows();
     saveUsers();
     saveBookings();
@@ -181,6 +198,7 @@ void saveAll() {
 // Parameters: none
 // Returns: false if any file is missing or damaged, so preloadData() uses the sample data
 bool loadAll() {
+    // && stops at the first false, so all the files must be correct
     if (loadMoviesAndShows() && loadUsers() && loadBookings() && dataFits()) {
         cout << "Saved data loaded." << endl;
         return true;
