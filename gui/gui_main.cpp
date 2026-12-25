@@ -15,6 +15,12 @@ int main() {
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);                                // Esc should not close the program
     loadFonts(app);
+    loadImages(app);
+    if (app.faculty.id != 0) {                           // the small icon of the window
+        Image icon = LoadImageFromTexture(app.faculty);
+        SetWindowIcon(icon);
+        UnloadImage(icon);
+    }
     goTo(app, START_SCREEN);
     app.clickArea = { 0, 0, (float)WIDTH, (float)HEIGHT };
 

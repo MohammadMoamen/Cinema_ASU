@@ -11,4 +11,6 @@ if errorlevel 1 (
 REM Copy the DLLs beside the exe, so it opens with a double click on any PC
 for %%i in (g++.exe) do set BIN=%%~dp$PATH:i
 for %%d in (libraylib.dll glfw3.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll) do copy /y "%BIN%%%d" ..\gui_app >nul
+REM Copy the posters and logos
+xcopy /y /i /q images ..\gui_app\images >nul
 echo Build OK. Run: gui_app\cinema_gui.exe

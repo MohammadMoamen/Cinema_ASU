@@ -5,15 +5,16 @@
 #include "../booking.h"
 using namespace std;
 
-const int SHOWS_IN_ROW = 4;              // show buttons beside each other in one movie card
+const int SHOWS_IN_ROW = 3;              // show buttons beside each other in one movie card
 
 // Finds the height of a movie card
 // Parameters: movieIndex - the movie
 // Returns: the height in pixels
 int cardHeight(int movieIndex) {
     int count = countShows(movies[movieIndex].id);
-    if (count == 0) return 104;
-    return 76 + (count + SHOWS_IN_ROW - 1) / SHOWS_IN_ROW * 50;
+    int h = 76 + (count + SHOWS_IN_ROW - 1) / SHOWS_IN_ROW * 50;
+    if (h < 174) return 174;                             // the poster needs this much
+    return h;
 }
 
 // Draws one movie with a button for each show. A click opens the seats of that show
@@ -23,24 +24,25 @@ void drawMovieCard(App& app, int movieIndex, int y) {
     Movie m = movies[movieIndex];
     int n = 0;                                           // shows drawn so far
     DrawRectangleRounded({ 40, (float)y, 920, (float)cardHeight(movieIndex) }, 0.06f, 8, PANEL);
-    labelFit(app, m.title, 60, y + 10, NORMAL, TEXT, 640);
-    label(app, TextFormat("%s, %d min", m.genre, m.duration), 60, y + 38, SMALL, SOFT);
+    drawPoster(app, m.id, 52, y + 12, 100);
+    labelFit(app, m.title, 176, y + 10, NORMAL, TEXT, 620);
+    label(app, TextFormat("%s, %d min", m.genre, m.duration), 176, y + 38, SMALL, SOFT);
     const char* price = TextFormat("%.2f EGP", m.ticketPrice);
     label(app, price, 940 - textWidth(app, price, NORMAL), y + 10, NORMAL, ACCENT);
 
     for (int i = 0; i < showCount; i++) {
         if (shows[i].movieId != m.id) continue;
-        int x = 60 + n % SHOWS_IN_ROW * 222, rowY = y + 68 + n / SHOWS_IN_ROW * 50;
+        int x = 176 + n % SHOWS_IN_ROW * 222, rowY = y + 68 + n / SHOWS_IN_ROW * 50;
         n++;
         int freeSeats = countFreeSeats(i);
         const char* text = TextFormat("%02d:%02d   Hall %d   %d free", shows[i].hour, shows[i].minute, shows[i].hall, freeSeats);
         if (freeSeats == 0) text = TextFormat("%02d:%02d   Hall %d   FULL", shows[i].hour, shows[i].minute, shows[i].hall);
-        if (button(app, x, rowY, 212, 40, text, LINES)) {
+        if (button(app, x, rowY, 212, 40, text, FACULTY)) {
             goTo(app, SEATS_SCREEN);
             app.showIndex = i;
         }
     }
-    if (n == 0) label(app, "No shows yet", 60, y + 70, SMALL, SOFT);
+    if (n == 0) label(app, "No shows yet", 176, y + 70, SMALL, SOFT);
 }
 
 // Draws all the movies that match the search, in a list that scrolls
@@ -67,8 +69,8 @@ void drawMovieList(App& app, const char word[], int y, int h) {
 // Returns: nothing
 void drawMovies(App& app) {
     topBar(app, "Movies", TextFormat("Welcome, %s", users[app.userIndex].name));
-    bool mine = button(app, 660, 20, 150, 44, "My bookings", LINES);
-    bool logout = button(app, 822, 20, 138, 44, "Log out", LINES);
+    bool mine = button(app, 660, 20, 150, 44, "My bookings", FACULTY);
+    bool logout = button(app, 822, 20, 138, 44, "Log out", FACULTY);
     textBox(app, 0, 40, 98, 920, "Search by title or genre, then click a show to choose seats", NAME_SIZE, false);
     drawMovieList(app, app.boxes[0], 184, HEIGHT - 184);
     if (mine) goTo(app, MY_BOOKINGS_SCREEN);
@@ -135,7 +137,8 @@ void drawSeats(App& app) {
     if (customer) label(app, "Your choice", 364, 579, SMALL, SOFT);
 
     if (!customer) {
-        if (button(app, 660, 124, 300, 48, "Back", LINES)) goTo(app, ADMIN_SCREEN);
+        if (button(app, 660, 124, 300, 48, "Back", FACULTY)) goTo(app, ADMIN_SCREEN);
+        drawPoster(app, m.id, 660, 192, 272);
         return;
     }
     DrawRectangleRounded({ 660, 124, 300, 476 }, 0.05f, 8, PANEL);
@@ -146,7 +149,7 @@ void drawSeats(App& app) {
     else label(app, "10% off for 4 seats or more", 680, 360, SMALL, SOFT);
     label(app, TextFormat("Total: %.2f EGP", m.ticketPrice * count - discount), 680, 392, NORMAL, ACCENT);
     bool confirm = button(app, 680, 476, 260, 48, "Confirm booking", ACCENT);
-    bool back = button(app, 680, 534, 260, 48, "Back to movies", LINES);
+    bool back = button(app, 680, 534, 260, 48, "Back to movies", FACULTY);
     drawMessage(app, 660, 616);
 
     if (confirm) {
@@ -173,8 +176,8 @@ void drawBookingSeats(const App& app, const Booking& b, int x, int y) {
 // Parameters: app - has the fonts, name - the left text, value - the right text, y - the place
 // Returns: nothing
 void ticketLine(const App& app, const char name[], const char value[], int y) {
-    label(app, name, 290, y, SMALL, SOFT);
-    labelFit(app, value, 390, y, SMALL, TEXT, 330);
+    label(app, name, 420, y, SMALL, SOFT);
+    labelFit(app, value, 520, y, SMALL, TEXT, 290);
 }
 
 // Draws the ticket of the new booking
@@ -185,19 +188,20 @@ void drawTicket(App& app) {
     Show s = shows[findShowIndexById(b.showId)];
     Movie m = movies[findMovieById(s.movieId)];
     topBar(app, "Booking confirmed", "Enjoy the movie!");
-    DrawRectangleRounded({ 260, 130, 480, 420 }, 0.05f, 8, PANEL);
-    labelFit(app, m.title, 290, 154, NORMAL, ACCENT, 430);
-    DrawLine(290, 192, 710, 192, LINES);
+    DrawRectangleRounded({ 160, 130, 680, 420 }, 0.05f, 8, PANEL);
+    drawPoster(app, m.id, 180, 170, 220);
+    labelFit(app, m.title, 420, 154, NORMAL, ACCENT, 400);
+    DrawLine(420, 192, 820, 192, LINES);
     ticketLine(app, "Booking", TextFormat("%d", b.id), 210);
     ticketLine(app, "Customer", b.customerName, 240);
     ticketLine(app, "Hall", TextFormat("%d", s.hall), 270);
     ticketLine(app, "Time", TextFormat("%02d:%02d", s.hour, s.minute), 300);
     ticketLine(app, "Tickets", TextFormat("%d", b.numSeats), 330);
-    drawBookingSeats(app, b, 290, 364);
-    DrawLine(290, 476, 710, 476, LINES);
-    label(app, TextFormat("Total: %.2f EGP", b.totalPrice), 290, 496, NORMAL, ACCENT);
-    if (button(app, 260, 570, 230, 48, "My bookings", LINES)) goTo(app, MY_BOOKINGS_SCREEN);
-    else if (button(app, 510, 570, 230, 48, "Back to movies", ACCENT)) goTo(app, MOVIES_SCREEN);
+    drawBookingSeats(app, b, 420, 364);
+    DrawLine(420, 476, 820, 476, LINES);
+    label(app, TextFormat("Total: %.2f EGP", b.totalPrice), 420, 496, NORMAL, ACCENT);
+    if (button(app, 160, 570, 330, 48, "My bookings", FACULTY)) goTo(app, MY_BOOKINGS_SCREEN);
+    else if (button(app, 510, 570, 330, 48, "Back to movies", ACCENT)) goTo(app, MOVIES_SCREEN);
 }
 
 // Checks if a booking should be in the customer's list
@@ -211,7 +215,7 @@ bool isMyBooking(const App& app, int i) {
 // Parameters: b - the booking
 // Returns: the height in pixels
 int bookingHeight(const Booking& b) {
-    return 90 + (b.numSeats + 9) / 10 * 24;
+    return 98 + (b.numSeats + 9) / 10 * 24;              // 1 line of seats still fits the poster
 }
 
 // Draws the customer's active bookings
@@ -219,7 +223,7 @@ int bookingHeight(const Booking& b) {
 // Returns: nothing
 void drawMyBookings(App& app) {
     topBar(app, "My bookings", users[app.userIndex].name);
-    bool back = button(app, 780, 20, 180, 44, "Back to movies", LINES);
+    bool back = button(app, 780, 20, 180, 44, "Back to movies", FACULTY);
 
     int total = 0;
     for (int i = 0; i < bookingCount; i++) if (isMyBooking(app, i)) total += bookingHeight(bookings[i]) + 12;
@@ -230,11 +234,12 @@ void drawMyBookings(App& app) {
         const Booking& b = bookings[i];
         Show s = shows[findShowIndexById(b.showId)];
         DrawRectangleRounded({ 40, (float)y, 920, (float)bookingHeight(b) }, 0.06f, 8, PANEL);
-        labelFit(app, movies[findMovieById(s.movieId)].title, 60, y + 12, NORMAL, TEXT, 640);
-        label(app, TextFormat("Booking %d, hall %d at %02d:%02d, tickets: %d", b.id, s.hall, s.hour, s.minute, b.numSeats), 60, y + 42, SMALL, SOFT);
+        drawPoster(app, s.movieId, 52, y + 12, 65);
+        labelFit(app, movies[findMovieById(s.movieId)].title, 140, y + 12, NORMAL, TEXT, 640);
+        label(app, TextFormat("Booking %d, hall %d at %02d:%02d, tickets: %d", b.id, s.hall, s.hour, s.minute, b.numSeats), 140, y + 42, SMALL, SOFT);
         const char* price = TextFormat("%.2f EGP", b.totalPrice);
         label(app, price, 940 - textWidth(app, price, NORMAL), y + 12, NORMAL, ACCENT);
-        drawBookingSeats(app, b, 60, y + 76);
+        drawBookingSeats(app, b, 140, y + 76);
         y += bookingHeight(b) + 12;
     }
     endList(app);

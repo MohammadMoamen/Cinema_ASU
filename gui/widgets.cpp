@@ -140,14 +140,15 @@ void drawMessage(const App& app, int x, int y) {
     label(app, app.message, x, y, SMALL, app.goodMessage ? GOOD : BAD);
 }
 
-// Draws the bar at the top of a screen
+// Draws the bar at the top of a screen, with the faculty logo
 // Parameters: app - the window's data, title, subtitle - the two texts
 // Returns: nothing
 void topBar(const App& app, const char title[], const char subtitle[]) {
     DrawRectangle(0, 0, WIDTH, 84, PANEL);
     DrawRectangle(0, 84, WIDTH, 3, ACCENT);
-    labelFit(app, title, 40, 10, BIG, TEXT, WIDTH - 80);
-    label(app, subtitle, 40, 54, SMALL, SOFT);
+    drawFaculty(app, 40, 11, 62);
+    labelFit(app, title, 122, 8, BIG, TEXT, WIDTH - 162);
+    label(app, subtitle, 122, 54, SMALL, SOFT);
 }
 
 // Starts a list that moves with the mouse wheel. Everything outside it is hidden

@@ -9,12 +9,26 @@ using namespace std;
 void drawStart(App& app) {
     for (int i = 0; i < 20; i++) DrawCircle(25 + i * 50, 30, 7, i % 2 == 0 ? ACCENT : LINES);     // cinema lights
     for (int i = 0; i < 20; i++) DrawCircle(25 + i * 50, HEIGHT - 30, 7, i % 2 == 0 ? LINES : ACCENT);
-    labelCenter(app, "ASU CINEMA SYSTEM", WIDTH / 2, 170, BIG, ACCENT);
-    labelCenter(app, "Who is using the system?", WIDTH / 2, 230, NORMAL, SOFT);
-    if (button(app, 350, 300, 300, 56, "Customer", ACCENT)) goTo(app, CUSTOMER_LOGIN_SCREEN);
-    if (button(app, 350, 372, 300, 56, "Admin", LINES)) { goTo(app, ADMIN_LOGIN_SCREEN); app.tries = 0; }
-    if (button(app, 350, 444, 300, 56, "Exit", PANEL)) app.quit = true;
-    labelCenter(app, app.message, WIDTH / 2, 530, SMALL, app.goodMessage ? GOOD : BAD);
+    drawPoster(app, 1, 40, 62, 188);
+    drawPoster(app, 4, 40, 356, 188);
+    drawPoster(app, 6, 772, 62, 188);
+    drawPoster(app, 7, 772, 356, 188);
+
+    if (app.logo.id != 0) {                              // the cinema logo, or its name if there is no image
+        float h = 300.0f * app.logo.height / app.logo.width;
+        drawFaculty(app, 445, 66, 110);
+        DrawTexturePro(app.logo, { 0, 0, (float)app.logo.width, (float)app.logo.height }, { 350, 235 - h / 2, 300, h }, { 0, 0 }, 0, WHITE);
+    }
+    else {
+        drawFaculty(app, 430, 66, 140);
+        labelCenter(app, "ASU CINEMA SYSTEM", WIDTH / 2, 226, BIG, ACCENT);
+    }
+    DrawRectangle(440, 292, 60, 3, FACULTY);             // a line in the two brand colors
+    DrawRectangle(500, 292, 60, 3, ACCENT);
+    if (button(app, 350, 330, 300, 56, "Customer", ACCENT)) goTo(app, CUSTOMER_LOGIN_SCREEN);
+    if (button(app, 350, 402, 300, 56, "Admin", FACULTY)) { goTo(app, ADMIN_LOGIN_SCREEN); app.tries = 0; }
+    if (button(app, 350, 474, 300, 56, "Exit", PANEL)) app.quit = true;
+    labelCenter(app, app.message, WIDTH / 2, 556, SMALL, app.goodMessage ? GOOD : BAD);
 }
 
 // Draws the admin log in. After 3 wrong tries it goes back to the start (same as M2)
@@ -25,7 +39,7 @@ void drawAdminLogin(App& app) {
     textBox(app, 0, 300, 180, 400, "Admin name", NAME_SIZE, false);
     textBox(app, 1, 300, 270, 400, "Password", PASSWORD_SIZE, true);
     drawMessage(app, 300, 350);
-    bool back = button(app, 300, 390, 190, 48, "Back", LINES);
+    bool back = button(app, 300, 390, 190, 48, "Back", FACULTY);
     bool login = button(app, 510, 390, 190, 48, "Log in", ACCENT) || IsKeyPressed(KEY_ENTER);
 
     if (login && checkLogin(app.boxes[0], app.boxes[1], ADMIN)) {
@@ -52,7 +66,7 @@ void drawCustomerLogin(App& app) {
     textBox(app, 0, 300, 180, 400, "Name", NAME_SIZE, false);
     textBox(app, 1, 300, 270, 400, "Password", PASSWORD_SIZE, true);
     drawMessage(app, 300, 350);
-    bool create = button(app, 300, 390, 190, 48, "Sign up", LINES);
+    bool create = button(app, 300, 390, 190, 48, "Sign up", FACULTY);
     bool login = button(app, 510, 390, 190, 48, "Log in", ACCENT) || IsKeyPressed(KEY_ENTER);
 
     if (login && checkLogin(app.boxes[0], app.boxes[1], CUSTOMER)) {

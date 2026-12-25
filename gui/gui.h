@@ -12,11 +12,13 @@ const int SMALL = 18, NORMAL = 22, BIG = 40;             // text sizes
 const int MAX_BOXES = 4;                                 // most text boxes on one screen
 const int MESSAGE_SIZE = 100;
 
-const Color BACK = { 24, 20, 28, 255 };                  // window background
-const Color PANEL = { 41, 35, 48, 255 };                 // cards and the top bar
-const Color LINES = { 92, 80, 104, 255 };                // borders and grey buttons
+// The colors mix the faculty logo (blue) with our first cinema look (dark, gold and teal)
+const Color BACK = { 18, 19, 32, 255 };                  // window background
+const Color PANEL = { 31, 36, 58, 255 };                 // cards and the top bar
+const Color LINES = { 82, 94, 128, 255 };                // borders
+const Color FACULTY = { 6, 96, 159, 255 };               // the blue of the faculty logo, for normal buttons
 const Color TEXT = { 245, 238, 226, 255 };
-const Color SOFT = { 184, 173, 190, 255 };               // less important text
+const Color SOFT = { 176, 184, 206, 255 };               // less important text
 const Color ACCENT = { 245, 190, 65, 255 };              // main buttons and picked seats
 const Color SEAT = { 72, 150, 140, 255 };                // free seats
 const Color GOOD = { 130, 210, 140, 255 };
@@ -46,7 +48,15 @@ struct App {
     char message[MESSAGE_SIZE];
     bool goodMessage;
     Font small, normal, big;
+    Texture2D posters[MAX_MOVIES];       // the poster of movie id 1 is in place 0
+    Texture2D faculty, logo;             // the faculty logo and the cinema logo
 };
+
+// images.cpp - posters and logos
+Texture2D loadImage(const char name[]);
+void loadImages(App& app);
+void drawPoster(const App& app, int movieId, int x, int y, int w);
+void drawFaculty(const App& app, int x, int y, int size);
 
 // widgets.cpp - buttons, text boxes and text
 void loadFonts(App& app);

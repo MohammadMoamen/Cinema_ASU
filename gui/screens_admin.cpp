@@ -9,7 +9,7 @@ void drawAdmin(App& app) {
     topBar(app, "Admin", TextFormat("%d movies and %d shows. Click a show to see its seats", movieCount, showCount));
     bool movie = button(app, 536, 20, 134, 44, "Add movie", ACCENT);
     bool show = button(app, 680, 20, 134, 44, "Add show", ACCENT);
-    bool logout = button(app, 824, 20, 136, 44, "Log out", LINES);
+    bool logout = button(app, 824, 20, 136, 44, "Log out", FACULTY);
     drawMovieList(app, "", 104, HEIGHT - 104);
     if (movie) goTo(app, ADD_MOVIE_SCREEN);
     if (show) { goTo(app, ADD_SHOW_SCREEN); app.movieId = app.hall = 0; }
@@ -26,7 +26,7 @@ void drawAddMovie(App& app) {
     textBox(app, 2, 250, 292, 240, "Duration in minutes (1 to 300)", 10, false);
     textBox(app, 3, 510, 292, 240, "Ticket price in EGP", 10, false);
     drawMessage(app, 250, 374);
-    bool back = button(app, 250, 410, 240, 48, "Back", LINES);
+    bool back = button(app, 250, 410, 240, 48, "Back", FACULTY);
     bool save = button(app, 510, 410, 240, 48, "Save movie", ACCENT) || IsKeyPressed(KEY_ENTER);
 
     if (save) {
@@ -52,12 +52,12 @@ void drawAddShow(App& app) {
 
     label(app, "Hall", 620, 104, SMALL, SOFT);
     for (int h = 1; h <= 5; h++) {
-        if (button(app, 620 + (h - 1) * 69, 132, 62, 46, TextFormat("%d", h), app.hall == h ? ACCENT : LINES)) app.hall = h;
+        if (button(app, 620 + (h - 1) * 69, 132, 62, 46, TextFormat("%d", h), app.hall == h ? ACCENT : FACULTY)) app.hall = h;
     }
     textBox(app, 0, 620, 204, 162, "Hour (0 to 23)", 3, false);
     textBox(app, 1, 797, 204, 162, "Minute (0 to 59)", 3, false);
     drawMessage(app, 620, 290);
-    bool back = button(app, 620, 326, 162, 48, "Back", LINES);
+    bool back = button(app, 620, 326, 162, 48, "Back", FACULTY);
     bool save = button(app, 797, 326, 162, 48, "Save show", ACCENT) || IsKeyPressed(KEY_ENTER);
 
     if (save) app.goodMessage = saveShow(app.movieId, app.hall, app.boxes[0], app.boxes[1], app.message);

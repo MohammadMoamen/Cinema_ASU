@@ -58,31 +58,22 @@ void addSampleUser(const char name[], const char password[], Role role) {
 void preloadData() {
     if (loadAll()) return;               // saved files were found, no need for samples
 
-    // the 3 movies the team tested with
-    addSampleMovie("Inception", "Sci-Fi", 148, 80);                       // id 1
-    addSampleMovie("The Lion King", "Animation", 88, 60);                 // id 2
-    addSampleMovie("The Dark Knight", "Action", 152, 100);                // id 3
-
     // engineering, college and programming memes
-    addSampleMovie("It Works On My Machine", "Comedy", 95, 75);           // id 4
-    addSampleMovie("The Missing Semicolon", "Mystery", 110, 85);          // id 5
-    addSampleMovie("404: Social Life Not Found", "Drama", 104, 70);       // id 6
-    addSampleMovie("One Night Before The Final", "Horror", 120, 90);      // id 7
-    addSampleMovie("Group Project: Solo Mission", "Action", 130, 95);     // id 8
-    addSampleMovie("Infinite Loop Infinite Loop", "Thriller", 99, 65);    // id 9
-    addSampleMovie("Engineers Who Sleep 8 Hours", "Fantasy", 90, 50);     // id 10
+    addSampleMovie("It Works On My Machine", "Comedy", 95, 75);           // id 1
+    addSampleMovie("The Missing Semicolon", "Mystery", 110, 85);          // id 2
+    addSampleMovie("404: Social Life Not Found", "Drama", 104, 70);       // id 3
+    addSampleMovie("One Night Before The Final", "Horror", 120, 90);      // id 4
+    addSampleMovie("Group Project: Solo Mission", "Action", 130, 95);     // id 5
+    addSampleMovie("Infinite Loop Infinite Loop", "Thriller", 99, 65);    // id 6
+    addSampleMovie("Engineers Who Sleep 8 Hours", "Fantasy", 90, 50);     // id 7
 
-    addSampleShow(1, 1, 14, 0);          // movie id, hall, hour, minute
-    addSampleShow(1, 2, 20, 0);
-    addSampleShow(2, 1, 17, 0);
-    addSampleShow(3, 3, 21, 0);
-    addSampleShow(4, 1, 19, 0);
-    addSampleShow(5, 2, 14, 30);
-    addSampleShow(6, 2, 17, 0);
-    addSampleShow(7, 3, 18, 0);
-    addSampleShow(8, 4, 20, 0);
-    addSampleShow(9, 4, 13, 0);
-    addSampleShow(10, 3, 8, 0);          // 8 am, just like our lectures
+    addSampleShow(1, 1, 19, 0);          // movie id, hall, hour, minute
+    addSampleShow(2, 2, 14, 30);
+    addSampleShow(3, 2, 17, 0);
+    addSampleShow(4, 3, 18, 0);
+    addSampleShow(5, 4, 20, 0);
+    addSampleShow(6, 4, 13, 0);
+    addSampleShow(7, 3, 8, 0);          // 8 am, just like our lectures
 
     addSampleUser("admin", "admin123", ADMIN);
     addSampleUser("ali", "1234", CUSTOMER);

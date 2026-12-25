@@ -71,6 +71,7 @@ version. The console version does not need anything from this folder.
 | `gui.h` | Colors, the `App` struct and all the prototypes |
 | `gui_main.cpp` | Opens the window and draws the current screen |
 | `widgets.cpp` | Buttons, text boxes, text and lists |
+| `images.cpp`, `images/` | The posters and logos. `1.png` is the poster of movie 1, and so on |
 | `rules.cpp` | Booking, sign up, add movie and add show, without `cin` and `cout` |
 | `screens_login.cpp`, `screens_customer.cpp`, `screens_admin.cpp` | The screens |
 
@@ -78,6 +79,9 @@ Waiting for M6: cancel booking, reports, and saving to files.
 
 **Library used:** [raylib](https://www.raylib.com) 6.0 by Ramon Santamaria and contributors (zlib/libpng license),
 which uses [GLFW](https://www.glfw.org). It only draws the window and reads the mouse and keyboard.
+
+**Images:** the movie posters were made with Google Gemini. The faculty logo belongs to the
+Faculty of Engineering, Ain Shams University.
 
 ## Default logins
 
@@ -90,6 +94,6 @@ which uses [GLFW](https://www.glfw.org). It only draws the window and reads the 
 
 Loaded by `preloadData()` in `data.cpp` (only if `loadAll()` doesn't load saved files):
 
-- 10 movies: *Inception*, *The Lion King*, *The Dark Knight*, and 7 engineering, college and programming memes
-- 11 shows in halls 1–4. The seat map is 5 rows × 8 seats, with `O` for free and `X` for booked.
+- 7 movies, all engineering, college and programming memes
+- 7 shows in halls 1–4. The seat map is 5 rows × 8 seats, with `O` for free and `X` for booked.
 - No bookings
