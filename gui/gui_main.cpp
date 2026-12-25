@@ -21,7 +21,7 @@ int main() {
         SetWindowIcon(icon);
         UnloadImage(icon);
     }
-    goTo(app, START_SCREEN);
+    goTo(app, OPENING_SCREEN);
     app.clickArea = { 0, 0, (float)WIDTH, (float)HEIGHT };
 
     while (!WindowShouldClose() && !app.quit) {
@@ -29,6 +29,7 @@ int main() {
         BeginDrawing();
         ClearBackground(BACK);
         switch (app.screen) {
+            case OPENING_SCREEN: drawOpening(app); break;
             case START_SCREEN: drawStart(app); break;
             case ADMIN_LOGIN_SCREEN: drawAdminLogin(app); break;
             case CUSTOMER_LOGIN_SCREEN: drawCustomerLogin(app); break;

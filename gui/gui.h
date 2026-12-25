@@ -25,7 +25,7 @@ const Color GOOD = { 130, 210, 140, 255 };
 const Color BAD = { 255, 130, 120, 255 };
 
 enum Screen {
-    START_SCREEN, ADMIN_LOGIN_SCREEN, CUSTOMER_LOGIN_SCREEN,
+    OPENING_SCREEN, START_SCREEN, ADMIN_LOGIN_SCREEN, CUSTOMER_LOGIN_SCREEN,
     MOVIES_SCREEN, SEATS_SCREEN, TICKET_SCREEN, MY_BOOKINGS_SCREEN,
     ADMIN_SCREEN, ADD_MOVIE_SCREEN, ADD_SHOW_SCREEN
 };
@@ -50,6 +50,8 @@ struct App {
     Font small, normal, big;
     Texture2D posters[MAX_MOVIES];       // the poster of movie id 1 is in place 0
     Texture2D faculty, logo;             // the faculty logo and the cinema logo
+    Texture2D opening;                   // the Absolute ASU picture
+    float time;                          // seconds since the opening screen started
 };
 
 // images.cpp - posters and logos
@@ -88,7 +90,8 @@ bool movieMatches(int movieIndex, const char word[]);
 int countShows(int movieId);
 
 // screens
-void drawStart(App& app);                // screens_login.cpp
+void drawOpening(App& app);              // screens_login.cpp
+void drawStart(App& app);
 void drawAdminLogin(App& app);
 void drawCustomerLogin(App& app);
 void drawMovies(App& app);               // screens_customer.cpp

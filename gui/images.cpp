@@ -24,6 +24,7 @@ void loadImages(App& app) {
     for (int i = 0; i < MAX_MOVIES; i++) app.posters[i] = loadImage(TextFormat("%d.png", i + 1));
     app.faculty = loadImage("faculty.png");
     app.logo = loadImage("logo.png");
+    app.opening = loadImage("absolute.png");
 }
 
 // Draws the poster of a movie. If there is no poster, it draws an empty frame

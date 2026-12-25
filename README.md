@@ -80,7 +80,7 @@ Waiting for M6: cancel booking, reports, and saving to files.
 **Library used:** [raylib](https://www.raylib.com) 6.0 by Ramon Santamaria and contributors (zlib/libpng license),
 which uses [GLFW](https://www.glfw.org). It only draws the window and reads the mouse and keyboard.
 
-**Images:** the movie posters were made with Google Gemini. The faculty logo belongs to the
+**Images:** the movie posters and the Absolute ASU opening picture were made with Google Gemini. The faculty logo belongs to the
 Faculty of Engineering, Ain Shams University.
 
 ## Default logins

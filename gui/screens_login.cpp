@@ -1,9 +1,25 @@
-// screens_login.cpp - the start screen and the two log in screens
+// screens_login.cpp - the opening picture, the start screen and the two log in screens
 #include "gui.h"
 #include "../auth.h"
 using namespace std;
 
-// Draws the first screen: Admin, Customer or Exit
+// Shows the Absolute ASU picture for 3.5 seconds, then opens the start screen.
+// A click or any key skips it
+// Parameters: app - the window's data
+// Returns: nothing
+void drawOpening(App& app) {
+    const float FADE = 0.7f, END = 3.5f;                 // in seconds
+    bool skip = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() != 0;
+    app.time += GetFrameTime();
+    if (skip || app.time > END || app.opening.id == 0) { goTo(app, START_SCREEN); return; }
+
+    float light = 1;                                     // 0 is hidden, 1 is fully shown
+    if (app.time < FADE) light = app.time / FADE;
+    if (app.time > END - FADE) light = (END - app.time) / FADE;
+    DrawTexture(app.opening, 0, 0, Fade(WHITE, light));
+}
+
+// Draws the start menu: Admin, Customer or Exit
 // Parameters: app - the window's data
 // Returns: nothing
 void drawStart(App& app) {
