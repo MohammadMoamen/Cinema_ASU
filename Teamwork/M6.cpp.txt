@@ -1,0 +1,305 @@
+
+#include <iostream>
+#include <iomanip>
+#include <cstring>
+using namespace std;
+
+// VIEW MY BOOKINGS
+
+void viewMyBookings(const char customerName[])
+{
+    bool found = false;
+
+    cout << "\n========== MY BOOKINGS ==========\n";
+
+    for (int i = 0; i < bookingCount; i++)
+    {
+        if (strcmp(bookings[i].customerName, customerName) == 0 &&
+            bookings[i].status == ACTIVE)
+        {
+            int showIndex =
+                findShowIndexById(bookings[i].showId);
+
+            if (showIndex == -1)
+                continue;
+
+            int movieIndex =
+                findMovieById(shows[showIndex].movieId);
+
+            if (movieIndex == -1)
+                continue;
+
+            printTicket(bookings[i],
+                movies[movieIndex],
+                shows[showIndex]);
+
+            found = true;
+        }
+    }
+
+    if (!found)
+        cout << "You have no active bookings.\n";
+}
+
+//  CANCEL BOOKING
+
+void cancelBooking(const char customerName[], int bookingId)
+{
+    int bookingIndex = -1;
+
+    // Find booking using its ID and customer name
+    for (int i = 0; i < bookingCount; i++)
+    {
+        if (bookings[i].id == bookingId &&
+            strcmp(bookings[i].customerName, customerName) == 0)
+        {
+            bookingIndex = i;
+            break;
+        }
+    }
+
+    if (bookingIndex == -1)
+    {
+        cout << "\nBooking not found or it does not belong to you.\n";
+        return;
+    }
+
+    if (bookings[bookingIndex].status == CANCELLED)
+    {
+        cout << "\nThis booking has already been cancelled.\n";
+        return;
+    }
+
+    // Find the show connected to this booking
+    int showIndex =
+        findShowIndexById(bookings[bookingIndex].showId);
+
+    if (showIndex == -1)
+    {
+        cout << "\nShow not found.\n";
+        return;
+    }
+
+    // Release the booked seats
+    for (int i = 0; i < bookings[bookingIndex].numSeats; i++)
+    {
+        int row = bookings[bookingIndex].seats[i].row;
+        int col = bookings[bookingIndex].seats[i].col;
+
+        if (row >= 0 && row < ROWS &&
+            col >= 0 && col < COLS)
+        {
+            shows[showIndex].seats[row][col] = FREE_SEAT;
+        }
+    }
+
+    // Change booking status
+    bookings[bookingIndex].status = CANCELLED;
+
+    cout << "\nBooking cancelled successfully!\n";
+    cout << "Booking ID: " << bookingId << endl;
+    cout << "Seats are now available again.\n";
+}
+
+//  OCCUPANCY REPORT
+
+void occupancyReport()
+{
+    int totalBooked = 0;
+    int totalFree = 0;
+
+    cout << "\n========== OCCUPANCY REPORT ==========\n";
+
+    if (showCount == 0)
+    {
+        cout << "No shows available.\n";
+        return;
+    }
+
+    for (int i = 0; i < showCount; i++)
+    {
+        int freeSeats = countFreeSeats(i);
+        int bookedSeats = ROWS * COLS - freeSeats;
+
+        double percentage =
+            (double)bookedSeats / (ROWS * COLS) * 100;
+
+        cout << "\nShow ID: " << shows[i].id << endl;
+        cout << "Booked seats: " << bookedSeats << endl;
+        cout << "Free seats: " << freeSeats << endl;
+
+        cout << "Occupancy: "
+            << fixed << setprecision(2)
+            << percentage << "%\n";
+
+        totalBooked += bookedSeats;
+        totalFree += freeSeats;
+    }
+
+    double overallPercentage =
+        (double)totalBooked /
+        (showCount * ROWS * COLS) * 100;
+
+    cout << "\n---------- OVERALL REPORT ----------\n";
+    cout << "Total booked seats: " << totalBooked << endl;
+    cout << "Total free seats: " << totalFree << endl;
+
+    cout << "Overall occupancy: "
+        << fixed << setprecision(2)
+        << overallPercentage << "%\n";
+}
+
+//  REVENUE REPORT
+
+void revenueReport()
+{
+    double totalRevenue = 0;
+
+    cout << "\n========== REVENUE REPORT ==========\n";
+
+    for (int i = 0; i < movieCount; i++)
+    {
+        double movieRevenue = 0;
+
+        for (int j = 0; j < bookingCount; j++)
+        {
+            if (bookings[j].status == ACTIVE)
+            {
+                int showIndex =
+                    findShowIndexById(bookings[j].showId);
+
+                if (showIndex == -1)
+                    continue;
+
+                if (shows[showIndex].movieId == movies[i].id)
+                {
+                    movieRevenue += bookings[j].totalPrice;
+                }
+            }
+        }
+
+        cout << "\nMovie: " << movies[i].title << endl;
+
+        cout << "Revenue: "
+            << fixed << setprecision(2)
+            << movieRevenue << " EGP\n";
+
+        totalRevenue += movieRevenue;
+    }
+
+    cout << "\n---------- TOTAL REVENUE ----------\n";
+
+    cout << "Total revenue: "
+        << fixed << setprecision(2)
+        << totalRevenue << " EGP\n";
+}
+
+// CANCEL BOOKING FLOW
+
+void runCancelFlow(const char customerName[])
+{
+    cout << "\n========== CANCEL BOOKING ==========\n";
+
+    viewMyBookings(customerName);
+
+    cout << "\nEnter 0 to return to the customer menu.\n";
+
+    int bookingId = readInt(0, 1000000);
+
+    if (bookingId == 0)
+        return;
+
+    cancelBooking(customerName, bookingId);
+}
+
+
+//  REPORTS MENU
+
+void runReportsMenu()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n========== REPORTS MENU ==========\n";
+        cout << "1. Occupancy Report\n";
+        cout << "2. Revenue Report\n";
+        cout << "0. Back\n";
+
+        choice = readInt(0, 2);
+
+        switch (choice)
+        {
+        case 1:
+            occupancyReport();
+            break;
+
+        case 2:
+            revenueReport();
+            break;
+
+        case 0:
+            cout << "Returning to previous menu...\n";
+            break;
+        }
+
+    } while (choice != 0);
+}
+
+// MAIN FUNCTION 
+
+int main()
+{
+    char customerName[NAME_SIZE];
+
+    cout << "========== CINEMA BOOKING SYSTEM ==========\n";
+
+    cout << "Enter customer name: ";
+    cin.getline(customerName, NAME_SIZE);
+
+    int choice;
+
+    do
+    {
+        cout << "\n========== M6 MAIN MENU ==========\n";
+        cout << "1. View My Bookings\n";
+        cout << "2. Cancel Booking\n";
+        cout << "3. Occupancy Report\n";
+        cout << "4. Revenue Report\n";
+        cout << "5. Reports Menu\n";
+        cout << "0. Exit\n";
+
+        cout << "Enter your choice: ";
+        choice = readInt(0, 5);
+
+        switch (choice)
+        {
+        case 1:
+            viewMyBookings(customerName);
+            break;
+
+        case 2:
+            runCancelFlow(customerName);
+            break;
+
+        case 3:
+            occupancyReport();
+            break;
+
+        case 4:
+            revenueReport();
+            break;
+
+        case 5:
+            runReportsMenu();
+            break;
+
+        case 0:
+            cout << "\nThank you for using the system!\n";
+            break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}

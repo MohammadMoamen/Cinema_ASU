@@ -8,12 +8,14 @@
 //   - the ticket price is asked in addMovie(), not addShow(): our plan keeps it in Movie
 //   - a free seat is FREE_SEAT ('O'), not '0': the whole team must use the same letter
 //   - the hall is from 1 to 5, not 1 to 10: our plan says 5 halls
+//   - added saveAll() after a new movie or show: the files must match the arrays
 //   - moved runAdminSession() to main.cpp, and save / load to fileio.cpp
 #include <iostream>
 #include <string>
 #include "admin.h"
 #include "data.h"
 #include "utils.h"
+#include "fileio.h"
 using namespace std;
 
 double readPrice(string prompt) {
@@ -90,6 +92,7 @@ void addMovie() {
 
     movies[movieCount] = m;
     movieCount++;
+    saveAll();   // CHANGED: added, keeps the files up to date
     cout << "Movie added with ID " << m.id << ".\n";
 }
 
@@ -142,6 +145,7 @@ void addShow() {
     }
     shows[showCount] = s;
     showCount++;
+    saveAll();   // CHANGED: added, keeps the files up to date
     cout << "Show added with ID " << s.id << ".\n";
 }
 

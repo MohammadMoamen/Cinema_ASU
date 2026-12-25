@@ -7,8 +7,9 @@
 // CHANGES (by M1 while joining, each edited line is marked with CHANGED):
 //   - M2: nothing edited, only moved here
 //   - M3: option 5 opens M6's reports: M3's menu had no way to reach them
-//   - M3: "Save to files" is switched off: it waits for M6's part
+//   - M3: "Save to files" is removed: the program saves by itself after every change
 //   - M4: nothing edited, only moved here
+//   - M6: nothing edited, only moved here
 //   - M5: options 3 and 4 call the real M4 and M6 flows: they were only messages
 #include <iostream>
 #include <iomanip>
@@ -229,17 +230,56 @@ void runCustomerSession(const char name[])
 
 
 // ===================== M6: cancellation and reports (owner: M6) =====================
-// Waiting for M6's part: these two are still stubs.
 
 // Shows the customer's bookings, asks for a booking id and cancels it.
-// Parameters: name - the logged-in customer. Returns: nothing.
-void runCancelFlow(const char name[]) {
-    cout << "TODO: runCancelFlow (M6)\n";
-    (void)name;   // unused until implemented
+// Parameters: customerName - the customer who logged in
+// Returns: nothing
+void runCancelFlow(const char customerName[])
+{
+    cout << "\n========== CANCEL BOOKING ==========\n";
+
+    viewMyBookings(customerName);
+
+    cout << "\nEnter 0 to return to the customer menu.\n";
+
+    int bookingId = readInt(0, 1000000);
+
+    if (bookingId == 0)
+        return;
+
+    cancelBooking(customerName, bookingId);
 }
 
-// Shows the admin reports menu (occupancy, revenue).
-// Parameters: none. Returns: nothing.
-void runReportsMenu() {
-    cout << "TODO: runReportsMenu (M6)\n";
+// Shows the reports menu until the admin goes back.
+// Parameters: none
+// Returns: nothing
+void runReportsMenu()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n========== REPORTS MENU ==========\n";
+        cout << "1. Occupancy Report\n";
+        cout << "2. Revenue Report\n";
+        cout << "0. Back\n";
+
+        choice = readInt(0, 2);
+
+        switch (choice)
+        {
+        case 1:
+            occupancyReport();
+            break;
+
+        case 2:
+            revenueReport();
+            break;
+
+        case 0:
+            cout << "Returning to previous menu...\n";
+            break;
+        }
+
+    } while (choice != 0);
 }
