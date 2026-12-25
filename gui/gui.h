@@ -7,12 +7,14 @@
 #include "raylib.h"
 #include "../data.h"
 
+// Places and sizes are in pixels. x grows to the right, y grows down, and 0, 0 is the top left corner
 const int WIDTH = 1000, HEIGHT = 700;                    // window size
 const int SMALL = 18, NORMAL = 22, BIG = 40;             // text sizes
 const int MAX_BOXES = 4;                                 // most text boxes on one screen
 const int MESSAGE_SIZE = 100;
 
 // The colors mix the faculty logo (blue) with our first cinema look (dark, gold and teal)
+// Each color is red, green, blue and how solid it is, all from 0 to 255
 const Color BACK = { 18, 19, 32, 255 };                  // window background
 const Color PANEL = { 31, 36, 58, 255 };                 // cards and the top bar
 const Color LINES = { 82, 94, 128, 255 };                // borders
@@ -24,6 +26,7 @@ const Color SEAT = { 72, 150, 140, 255 };                // free seats
 const Color GOOD = { 130, 210, 140, 255 };
 const Color BAD = { 255, 130, 120, 255 };
 
+// The name of every screen. app.screen saves which one is open now
 enum Screen {
     OPENING_SCREEN, START_SCREEN, ADMIN_LOGIN_SCREEN, CUSTOMER_LOGIN_SCREEN,
     MOVIES_SCREEN, SEATS_SCREEN, TICKET_SCREEN, MY_BOOKINGS_SCREEN,
@@ -57,6 +60,7 @@ struct App {
 };
 
 // images.cpp - posters and logos
+// A Texture2D is an image that is ready to be drawn. App& means the real app is changed, not a copy
 Texture2D loadImage(const char name[]);
 void loadImages(App& app);
 void drawPoster(const App& app, int movieId, int x, int y, int w);
@@ -94,6 +98,7 @@ double movieRevenue(int movieId);
 int movieTickets(int movieId);
 
 // screens
+// Each function draws one full screen, and also reacts to the clicks on it
 void drawOpening(App& app);              // screens_login.cpp
 void drawStart(App& app);
 void drawAdminLogin(App& app);

@@ -44,6 +44,9 @@ member's block in main.cpp.
 One line, saveAll(), was added after each successful change to the data (sign up,
 new movie, new show, booking, cancel), so the saved files always match the arrays.
 
+M1 also added short comments inside every file, to explain what each part does. They change
+no code, and they are not marked with CHANGED.
+
 
 --------------------------------------------------
 3. M1 - DATA, HELPERS AND JOINING

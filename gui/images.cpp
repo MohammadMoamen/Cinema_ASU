@@ -9,6 +9,7 @@ using namespace std;
 // Returns: the image, or an empty one (id 0) if the file is not there
 Texture2D loadImage(const char name[]) {
     Texture2D image = {};
+    // TextFormat builds a text like printf: %s is a text and %d is a whole number
     const char* path = TextFormat("%simages/%s", GetApplicationDirectory(), name);
     if (!FileExists(path)) return image;
     image = LoadTexture(path);
@@ -21,6 +22,7 @@ Texture2D loadImage(const char name[]) {
 // Parameters: app - gets the images
 // Returns: nothing
 void loadImages(App& app) {
+    // movies without an image get an empty one, and drawPoster() draws a frame for them
     for (int i = 0; i < MAX_MOVIES; i++) app.posters[i] = loadImage(TextFormat("%d.png", i + 1));
     app.faculty = loadImage("faculty.png");
     app.logo = loadImage("logo.png");
@@ -31,6 +33,7 @@ void loadImages(App& app) {
 // Parameters: app - has the posters, movieId - the movie, x, y - the place, w - the width (the height is 1.5 x w)
 // Returns: nothing
 void drawPoster(const App& app, int movieId, int x, int y, int w) {
+    // posters are 2:3, so the height is 1.5 times the width
     Rectangle place = { (float)x, (float)y, (float)w, w * 1.5f };
     if (movieId < 1 || movieId > MAX_MOVIES || app.posters[movieId - 1].id == 0) {
         DrawRectangleRec(place, BACK);
@@ -38,6 +41,7 @@ void drawPoster(const App& app, int movieId, int x, int y, int w) {
     }
     else {
         Texture2D p = app.posters[movieId - 1];
+        // take the full image and draw it in this place, WHITE keeps its own colors
         DrawTexturePro(p, { 0, 0, (float)p.width, (float)p.height }, place, { 0, 0 }, 0, WHITE);
     }
     DrawRectangleLinesEx(place, 1, LINES);

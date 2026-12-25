@@ -18,10 +18,12 @@ bool textToNumber(const char text[], double& x) {
     double place = 0;                                    // 0 before the dot, then 0.1, 0.01 ...
     int digits = 0;
     x = 0;
+    // read the letters one by one. '5' - '0' gives the number 5
     for (int i = 0; text[i] != '\0'; i++) {
         if (text[i] == '.' && place == 0) place = 0.1;
         else if (text[i] >= '0' && text[i] <= '9') {
             digits++;
+            // before the dot: 8 then 5 gives 8 * 10 + 5 = 85. After it: add 0.1, 0.01 ... of the digit
             if (place == 0) x = x * 10 + (text[i] - '0');
             else { x += (text[i] - '0') * place; place /= 10; }
         }
@@ -35,6 +37,7 @@ bool textToNumber(const char text[], double& x) {
 // Returns: true if it is a correct number
 bool textToInt(const char text[], int min, int max, int& x) {
     double d;
+    // strchr looks for a letter in a text. A whole number has no dot
     if (strchr(text, '.') != NULL || !textToNumber(text, d)) return false;
     if (d < min || d > max) return false;
     x = (int)d;
@@ -52,10 +55,12 @@ bool isBlank(const char text[]) {
 // Parameters: name, password - what was typed, message - gets the result
 // Returns: true if the account was created
 bool signUp(const char name[], const char password[], char message[]) {
+    // each line checks one thing, writes the problem in message, and stops
     if (userCount >= MAX_USERS) { strcpy(message, "Sorry, no more accounts can be created."); return false; }
     if (isBlank(name)) { strcpy(message, "The name cannot be empty or start with a space."); return false; }
     if (findUserByName(name) != -1) { strcpy(message, "This name is already taken."); return false; }
     if (password[0] == '\0') { strcpy(message, "The password cannot be empty."); return false; }
+    // everything is correct: add the user and save the files
     addSampleUser(name, password, CUSTOMER);
     saveAll();
     strcpy(message, "Account created. You can log in now.");
@@ -68,6 +73,7 @@ bool signUp(const char name[], const char password[], char message[]) {
 bool saveMovie(const char title[], const char genre[], const char duration[], const char price[], char message[]) {
     int minutes;
     double money;
+    // the text boxes give text, so textToInt and textToNumber change it to numbers
     if (movieCount >= MAX_MOVIES) { strcpy(message, "The movie list is full."); return false; }
     if (isBlank(title)) { strcpy(message, "The title cannot be empty or start with a space."); return false; }
     if (isBlank(genre)) { strcpy(message, "The genre cannot be empty or start with a space."); return false; }
@@ -84,6 +90,7 @@ bool saveMovie(const char title[], const char genre[], const char duration[], co
 // Returns: true if the show was added
 bool saveShow(int movieId, int hall, const char hour[], const char minute[], char message[]) {
     int h, m, movieIndex = findMovieById(movieId);
+    // the last check uses M3's hallTimeClash()
     if (showCount >= MAX_SHOWS) { strcpy(message, "The show list is full."); return false; }
     if (movieIndex == -1) { strcpy(message, "Choose a movie first."); return false; }
     if (hall < 1 || hall > 5) { strcpy(message, "Choose a hall first."); return false; }
@@ -134,6 +141,7 @@ int saveBooking(int showIndex, const char customerName[], const bool picked[ROWS
         }
     }
 
+    // now fill the booking in the first empty place
     int b = bookingCount, n = 0;                         // first empty place, and seats saved so far
     double price = movies[movieIndex].ticketPrice;
     bookings[b].id = nextBookingId();
@@ -142,6 +150,7 @@ int saveBooking(int showIndex, const char customerName[], const bool picked[ROWS
     bookings[b].numSeats = count;
     bookings[b].totalPrice = price * count - findDiscount(price, count);
     bookings[b].status = ACTIVE;
+    // mark each picked seat as booked, and save its place in the booking
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             if (!picked[r][c]) continue;
@@ -160,6 +169,7 @@ int saveBooking(int showIndex, const char customerName[], const bool picked[ROWS
 // Parameters: movieIndex - the movie, word - what was typed
 // Returns: true if it matches
 bool movieMatches(int movieIndex, const char word[]) {
+    // work on copies in small letters, so "DRAMA" finds "Drama". An empty word matches every movie
     char w[NAME_SIZE], title[NAME_SIZE], genre[NAME_SIZE];
     strcpy(w, word);
     strcpy(title, movies[movieIndex].title);
@@ -186,6 +196,7 @@ double movieRevenue(int movieId) {
     double sum = 0;
     for (int i = 0; i < bookingCount; i++) {
         if (bookings[i].status != ACTIVE) continue;
+        // booking -> show -> movie: a booking does not save its movie, so we ask the show
         if (shows[findShowIndexById(bookings[i].showId)].movieId == movieId) sum += bookings[i].totalPrice;
     }
     return sum;
@@ -198,6 +209,7 @@ int movieTickets(int movieId) {
     int sum = 0;
     for (int i = 0; i < bookingCount; i++) {
         if (bookings[i].status != ACTIVE) continue;
+        // the same way, but it adds the tickets
         if (shows[findShowIndexById(bookings[i].showId)].movieId == movieId) sum += bookings[i].numSeats;
     }
     return sum;
