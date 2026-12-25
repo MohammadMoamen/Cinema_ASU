@@ -8,6 +8,7 @@
 #include "../auth.h"
 #include "../booking.h"
 #include "../customer.h"
+#include "../fileio.h"
 using namespace std;
 
 // Changes a text to a number, like "85.5" to 85.5
@@ -56,6 +57,7 @@ bool signUp(const char name[], const char password[], char message[]) {
     if (findUserByName(name) != -1) { strcpy(message, "This name is already taken."); return false; }
     if (password[0] == '\0') { strcpy(message, "The password cannot be empty."); return false; }
     addSampleUser(name, password, CUSTOMER);
+    saveAll();
     strcpy(message, "Account created. You can log in now.");
     return true;
 }
@@ -72,6 +74,7 @@ bool saveMovie(const char title[], const char genre[], const char duration[], co
     if (!textToInt(duration, 1, 300, minutes)) { strcpy(message, "The duration must be from 1 to 300 minutes."); return false; }
     if (!textToNumber(price, money) || money <= 0) { strcpy(message, "The price must be a number more than 0."); return false; }
     addSampleMovie(title, genre, minutes, money);
+    saveAll();
     strcpy(message, "Movie added.");
     return true;
 }
@@ -88,6 +91,7 @@ bool saveShow(int movieId, int hall, const char hour[], const char minute[], cha
     if (!textToInt(minute, 0, 59, m)) { strcpy(message, "The minute must be from 0 to 59."); return false; }
     if (hallTimeClash(hall, h, m, movies[movieIndex].duration)) { strcpy(message, "This hall is busy at that time."); return false; }
     addSampleShow(movieId, hall, h, m);
+    saveAll();
     strcpy(message, "Show added.");
     return true;
 }
@@ -148,6 +152,7 @@ int saveBooking(int showIndex, const char customerName[], const bool picked[ROWS
         }
     }
     bookingCount++;
+    saveAll();
     return b;
 }
 
@@ -172,4 +177,28 @@ int countShows(int movieId) {
     int count = 0;
     for (int i = 0; i < showCount; i++) if (shows[i].movieId == movieId) count++;
     return count;
+}
+
+// Adds the money of the active bookings of one movie (same as M6's revenueReport)
+// Parameters: movieId - the movie
+// Returns: the money in EGP
+double movieRevenue(int movieId) {
+    double sum = 0;
+    for (int i = 0; i < bookingCount; i++) {
+        if (bookings[i].status != ACTIVE) continue;
+        if (shows[findShowIndexById(bookings[i].showId)].movieId == movieId) sum += bookings[i].totalPrice;
+    }
+    return sum;
+}
+
+// Counts the tickets of the active bookings of one movie
+// Parameters: movieId - the movie
+// Returns: how many tickets
+int movieTickets(int movieId) {
+    int sum = 0;
+    for (int i = 0; i < bookingCount; i++) {
+        if (bookings[i].status != ACTIVE) continue;
+        if (shows[findShowIndexById(bookings[i].showId)].movieId == movieId) sum += bookings[i].numSeats;
+    }
+    return sum;
 }

@@ -3,6 +3,7 @@
 #include "gui.h"
 #include "../admin.h"
 #include "../booking.h"
+#include "../reports.h"
 using namespace std;
 
 const int SHOWS_IN_ROW = 3;              // show buttons beside each other in one movie card
@@ -218,11 +219,12 @@ int bookingHeight(const Booking& b) {
     return 98 + (b.numSeats + 9) / 10 * 24;              // 1 line of seats still fits the poster
 }
 
-// Draws the customer's active bookings
+// Draws the customer's active bookings. Two clicks on a button cancel the booking
 // Parameters: app - the window's data
 // Returns: nothing
 void drawMyBookings(App& app) {
     topBar(app, "My bookings", users[app.userIndex].name);
+    drawMessage(app, 400, 34);
     bool back = button(app, 780, 20, 180, 44, "Back to movies", FACULTY);
 
     int total = 0;
@@ -240,6 +242,15 @@ void drawMyBookings(App& app) {
         const char* price = TextFormat("%.2f EGP", b.totalPrice);
         label(app, price, 940 - textWidth(app, price, NORMAL), y + 12, NORMAL, ACCENT);
         drawBookingSeats(app, b, 140, y + 76);
+        bool sure = app.cancelId == b.id;                // it was clicked once before
+        if (button(app, 750, y + 62, 190, 40, sure ? "Click again to cancel" : "Cancel booking", sure ? BAD : FACULTY)) {
+            if (sure) {
+                cancelBooking(users[app.userIndex].name, b.id);      // M6's function
+                setMessage(app, TextFormat("Booking %d was cancelled.", b.id), true);
+                app.cancelId = 0;
+            }
+            else app.cancelId = b.id;
+        }
         y += bookingHeight(b) + 12;
     }
     endList(app);

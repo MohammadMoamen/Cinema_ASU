@@ -71,7 +71,7 @@ version. The console version does not need anything from this folder.
 | `rules.cpp` | Booking, sign up, add movie and add show, without `cin` and `cout` |
 | `screens_login.cpp`, `screens_customer.cpp`, `screens_admin.cpp` | The screens |
 
-Waiting for M6: cancel booking, reports, and saving to files.
+It saves its four files beside `cinema_gui.exe`, separate from the console version's files.
 
 **Library used:** [raylib](https://www.raylib.com) 6.0 by Ramon Santamaria and contributors (zlib/libpng license),
 which uses [GLFW](https://www.glfw.org). It only draws the window and reads the mouse and keyboard.

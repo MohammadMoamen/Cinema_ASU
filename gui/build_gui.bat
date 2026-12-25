@@ -3,7 +3,7 @@ REM Builds the window version with g++ (MSYS2) and raylib
 REM Install raylib once with: pacman -S mingw-w64-ucrt-x86_64-raylib
 cd /d "%~dp0"
 if not exist ..\gui_app mkdir ..\gui_app
-g++ -std=c++17 -Wall *.cpp ../data.cpp ../utils.cpp ../auth.cpp ../admin.cpp ../booking.cpp ../customer.cpp ../fileio.cpp -o ../gui_app/cinema_gui.exe -lraylib -mwindows
+g++ -std=c++17 -Wall *.cpp ../data.cpp ../utils.cpp ../auth.cpp ../admin.cpp ../booking.cpp ../customer.cpp ../fileio.cpp ../reports.cpp -o ../gui_app/cinema_gui.exe -lraylib -mwindows
 if errorlevel 1 (
     echo Build FAILED.
     exit /b 1

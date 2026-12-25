@@ -23,6 +23,7 @@ void goTo(App& app, Screen screen) {
     app.scroll = 0;
     app.focus = -1;
     app.boxCount = 0;
+    app.cancelId = 0;
     app.message[0] = '\0';
     for (int i = 0; i < MAX_BOXES; i++) app.boxes[i][0] = '\0';
     for (int r = 0; r < ROWS; r++) {

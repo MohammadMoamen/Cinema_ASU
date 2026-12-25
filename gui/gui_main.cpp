@@ -8,6 +8,7 @@ using namespace std;
 int main() {
 
     App app = {};
+    ChangeDirectory(GetApplicationDirectory());          // the saved files stay beside the exe
     preloadData();
     SetTraceLogLevel(LOG_WARNING);
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
@@ -40,6 +41,7 @@ int main() {
             case ADMIN_SCREEN: drawAdmin(app); break;
             case ADD_MOVIE_SCREEN: drawAddMovie(app); break;
             case ADD_SHOW_SCREEN: drawAddShow(app); break;
+            case REPORTS_SCREEN: drawReports(app); break;
         }
         EndDrawing();
     }

@@ -27,7 +27,7 @@ const Color BAD = { 255, 130, 120, 255 };
 enum Screen {
     OPENING_SCREEN, START_SCREEN, ADMIN_LOGIN_SCREEN, CUSTOMER_LOGIN_SCREEN,
     MOVIES_SCREEN, SEATS_SCREEN, TICKET_SCREEN, MY_BOOKINGS_SCREEN,
-    ADMIN_SCREEN, ADD_MOVIE_SCREEN, ADD_SHOW_SCREEN
+    ADMIN_SCREEN, ADD_MOVIE_SCREEN, ADD_SHOW_SCREEN, REPORTS_SCREEN
 };
 
 // Everything the window needs to remember between frames
@@ -38,6 +38,8 @@ struct App {
     int tries;                           // wrong admin log ins
     int showIndex;                       // the show opened in the seats screen
     int bookingIndex;                    // the booking printed on the ticket
+    int cancelId;                        // the booking waiting for a second click to cancel, 0 for none
+    bool showMoney;                      // reports screen: true for revenue, false for occupancy
     int movieId, hall;                   // chosen in the add show screen
     bool picked[ROWS][COLS];             // seats the customer clicked
     char boxes[MAX_BOXES][NAME_SIZE];    // what is typed in the text boxes
@@ -88,6 +90,8 @@ double findDiscount(double price, int count);
 int saveBooking(int showIndex, const char customerName[], const bool picked[ROWS][COLS], char message[]);
 bool movieMatches(int movieIndex, const char word[]);
 int countShows(int movieId);
+double movieRevenue(int movieId);
+int movieTickets(int movieId);
 
 // screens
 void drawOpening(App& app);              // screens_login.cpp
@@ -102,5 +106,8 @@ void drawMovieList(App& app, const char word[], int y, int h);
 void drawAdmin(App& app);                // screens_admin.cpp
 void drawAddMovie(App& app);
 void drawAddShow(App& app);
+void drawOccupancy(App& app);
+void drawRevenue(App& app);
+void drawReports(App& app);
 
 #endif
