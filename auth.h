@@ -8,6 +8,7 @@
 
 #include "data.h"
 
+// Each function is explained in auth.cpp
 int findUserByName(const char name[]);
 bool checkLogin(const char name[], const char password[], Role role);
 bool adminLogin();

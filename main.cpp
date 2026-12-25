@@ -23,6 +23,7 @@
 using namespace std;
 
 // ---------- Flow functions (FROZEN prototypes) ----------
+// The functions are written below main(), so the compiler needs their prototypes first
 bool runAdminLogin();                       // M2
 bool runCustomerEntry(char name[]);         // M2
 void runAdminSession();                     // M3
@@ -58,6 +59,8 @@ void runStartMenu() {
         cout << "1. Admin" << endl << "2. Customer" << endl << "0. Exit" << endl;
         int choice = readInt("Choice: ", 0, 2);
         if (choice == 0) break;
+        // && checks the left side first, so the log in only runs for the right choice,
+        // and the menu after it only opens if the log in was correct
         if (choice == 1 && runAdminLogin()) runAdminSession();
         if (choice == 2 && runCustomerEntry(name)) runCustomerSession(name);   // M2 fills the name
     }
@@ -74,6 +77,7 @@ bool runAdminLogin()
     const int MAX_TRIES = 3;
 
     cout << "\n--- Admin log in ---\n";
+    // each turn of the loop is one try
     for (int tries = 1; tries <= MAX_TRIES; tries++)
     {
         if (adminLogin())
@@ -94,6 +98,7 @@ bool runAdminLogin()
 // Returns: true if the customer logged in, false if they chose Back
 bool runCustomerEntry(char name[])
 {
+    // do while shows the menu at least once
     int choice;
 
     do
@@ -104,6 +109,7 @@ bool runCustomerEntry(char name[])
         switch (choice)
         {
         case 1:
+            // name is an array, so what customerLogin writes in it reaches runStartMenu()
             if (customerLogin(name))
             {
                 cout << "Welcome, " << name << "!\n";
@@ -136,6 +142,7 @@ void runAdminSession() {
         cout << "4. View seat map (test)\n";
         cout << "5. Reports\n";                          // CHANGED: was "Save to files (bonus)"
         cout << "0. Log out\n";
+        // readInt accepts only 0 to 5, so the last else can only be 0
         int choice = readInt("Choose: ", 0, 5);
 
         if (choice == 1) addMovie();
@@ -167,6 +174,7 @@ void runBookingFlow(const char customerName[])
         cout << "3. View my bookings\n";
         cout << "0. Exit booking menu\n";
 
+        // show the menu again after every choice, until the customer chooses 0
         int choice = readInt("Choose an option: ", 0, 3);
 
         bool customerChoseToExit = choice == 0;
@@ -178,18 +186,22 @@ void runBookingFlow(const char customerName[])
         }
         else if (choice == 1)
         {
+            // only look at the shows
             displayShows();
         }
         else if (choice == 2)
         {
+            // show the list first, so the customer knows the id to type
             displayShows();
 
+            // continue goes back to the start of the loop, so the menu is shown again
             if (showCount == 0)
             {
                 cout << "There are no shows available.\n";
                 continue;
             }
 
+            // bookSeats() checks that the id exists, then does all the booking steps
             int selectedShowId = readInt("Enter the Show ID you want to book: ", 1, 1000000);
             bookSeats(selectedShowId, customerName);
         }
@@ -204,6 +216,8 @@ void runBookingFlow(const char customerName[])
 // ===================== M5: customer session (owner: M5) =====================
 
 // Customer menu loop: Browse, Search, Book, Cancel, Log out.
+// Parameters: name - the customer who logged in, booking and cancel need it
+// Returns: nothing
 void runCustomerSession(const char name[])
 {
     int choice;
@@ -238,15 +252,18 @@ void runCancelFlow(const char customerName[])
 {
     cout << "\n========== CANCEL BOOKING ==========\n";
 
+    // print the bookings first, so the customer can see the ids
     viewMyBookings(customerName);
 
     cout << "\nEnter 0 to return to the customer menu.\n";
 
     int bookingId = readInt(0, 1000000);
 
+    // 0 is never a booking id, so we use it to go back
     if (bookingId == 0)
         return;
 
+    // the name is sent too, so nobody can cancel another customer's booking
     cancelBooking(customerName, bookingId);
 }
 
@@ -268,10 +285,12 @@ void runReportsMenu()
 
         switch (choice)
         {
+        // booked and free seats of every show
         case 1:
             occupancyReport();
             break;
 
+        // money of every movie
         case 2:
             revenueReport();
             break;

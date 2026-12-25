@@ -8,6 +8,7 @@
 
 #include "data.h"
 
+// Each function is explained in customer.cpp
 void toLower(char str[]);
 int countFreeSeats(Show show);
 void printMovieWithShows(int movieIndex);

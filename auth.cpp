@@ -51,6 +51,7 @@ bool adminLogin()
     char name[NAME_SIZE];
     char password[PASSWORD_SIZE];
 
+    // read both before checking, so a wrong try does not say which one was wrong
     readString("Admin name: ", name, NAME_SIZE);
     readString("Password: ", password, PASSWORD_SIZE);
 
@@ -78,12 +79,14 @@ bool customerLogin(char name[])
 // Returns: true if the account was created, false otherwise
 bool customerSignUp()
 {
+    // 1) stop if there is no empty place in the array
     if (userCount >= MAX_USERS)
     {
         cout << "Sorry, no more accounts can be created.\n";
         return false;
     }
 
+    // 2) fill a new user, and leave at the first problem. The array is not touched yet
     User newUser;
 
     readString("Choose a name: ", newUser.name, NAME_SIZE);
@@ -92,6 +95,7 @@ bool customerSignUp()
         cout << "The name cannot be empty or start with a space.\n";
         return false;
     }
+    // names must be different, because log in and bookings use the name
     if (findUserByName(newUser.name) != -1)
     {
         cout << "This name is already taken.\n";
@@ -105,6 +109,7 @@ bool customerSignUp()
         return false;
     }
 
+    // 3) everything is correct, so give the user an id. Sign up can never make an admin
     newUser.id = nextUserId();
     newUser.role = CUSTOMER;
 

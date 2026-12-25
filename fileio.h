@@ -8,6 +8,7 @@
 #ifndef FILEIO_H
 #define FILEIO_H
 
+// Each function is explained in fileio.cpp. The load functions return false if something is wrong
 void saveMoviesAndShows();     // M3
 bool loadMoviesAndShows();     // M3
 

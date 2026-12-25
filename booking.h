@@ -9,6 +9,7 @@
 
 #include "data.h"
 
+// Each function is explained in booking.cpp
 int findShowIndexById(int showId);
 int countFreeSeats(int showIndex);
 void displayShows();

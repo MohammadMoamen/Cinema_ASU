@@ -16,6 +16,9 @@ using namespace std;
 
 // VIEW MY BOOKINGS
 
+// Prints the tickets of the customer's active bookings.
+// Parameters: customerName - the customer who logged in
+// Returns: nothing
 void viewMyBookings(const char customerName[])
 {
     bool found = false;
@@ -24,9 +27,11 @@ void viewMyBookings(const char customerName[])
 
     for (int i = 0; i < bookingCount; i++)
     {
+        // strcmp gives 0 when the two names are the same
         if (strcmp(bookings[i].customerName, customerName) == 0 &&
             bookings[i].status == ACTIVE)
         {
+            // booking -> show -> movie: each one saves the id of the next one
             int showIndex =
                 findShowIndexById(bookings[i].showId);
 
@@ -53,6 +58,9 @@ void viewMyBookings(const char customerName[])
 
 //  CANCEL BOOKING
 
+// Cancels one booking and makes its seats free.
+// Parameters: customerName - the customer who logged in, bookingId - the booking to cancel
+// Returns: nothing
 void cancelBooking(const char customerName[], int bookingId)
 {
     int bookingIndex = -1;
@@ -68,12 +76,14 @@ void cancelBooking(const char customerName[], int bookingId)
         }
     }
 
+    // still -1 means the id is wrong, or the booking belongs to someone else
     if (bookingIndex == -1)
     {
         cout << "\nBooking not found or it does not belong to you.\n";
         return;
     }
 
+    // its seats may belong to a new customer now, so it must not be cancelled twice
     if (bookings[bookingIndex].status == CANCELLED)
     {
         cout << "\nThis booking has already been cancelled.\n";
@@ -114,6 +124,9 @@ void cancelBooking(const char customerName[], int bookingId)
 
 //  OCCUPANCY REPORT
 
+// Prints how many seats are booked in each show, then in all the shows.
+// Parameters: none
+// Returns: nothing
 void occupancyReport()
 {
     int totalBooked = 0;
@@ -121,6 +134,7 @@ void occupancyReport()
 
     cout << "\n========== OCCUPANCY REPORT ==========\n";
 
+    // also stops us from dividing by 0 below
     if (showCount == 0)
     {
         cout << "No shows available.\n";
@@ -129,9 +143,11 @@ void occupancyReport()
 
     for (int i = 0; i < showCount; i++)
     {
+        // M4's function counts the free seats, and the rest are booked
         int freeSeats = countFreeSeats(i);
         int bookedSeats = ROWS * COLS - freeSeats;
 
+        // (double) is needed: dividing two ints drops the part after the dot
         double percentage =
             (double)bookedSeats / (ROWS * COLS) * 100;
 
@@ -143,6 +159,7 @@ void occupancyReport()
             << fixed << setprecision(2)
             << percentage << "%\n";
 
+        // add this show to the totals
         totalBooked += bookedSeats;
         totalFree += freeSeats;
     }
@@ -162,6 +179,9 @@ void occupancyReport()
 
 //  REVENUE REPORT
 
+// Prints the money of each movie, then the total. Cancelled bookings are not counted.
+// Parameters: none
+// Returns: nothing
 void revenueReport()
 {
     double totalRevenue = 0;
@@ -170,12 +190,14 @@ void revenueReport()
 
     for (int i = 0; i < movieCount; i++)
     {
+        // for each movie, look at all the bookings and add the ones that belong to it
         double movieRevenue = 0;
 
         for (int j = 0; j < bookingCount; j++)
         {
             if (bookings[j].status == ACTIVE)
             {
+                // a booking does not save its movie, so we get it from the show
                 int showIndex =
                     findShowIndexById(bookings[j].showId);
 
